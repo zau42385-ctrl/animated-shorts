@@ -248,6 +248,7 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
 };
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
+const TENSE: Record<string, boolean> = { stern: true, nervous: true, shock: true, pained: true, dazed: true };
 const eyeKind = (k: EyeK, lid: number): EyeK =>
   lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
 const lidOf = (b: boolean | number | undefined) => (b === true ? 1 : Number(b) || 0);
@@ -257,7 +258,15 @@ const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number,
   switch (kind) {
     case "dot": p.ell(lx, ey, 3.8 * u, 5.5 * u, INK, 0); break;
     case "small": p.ell(lx, ey, 3 * u, 4.4 * u, INK, 0); break;
-    case "lid": p.ell(lx, ey - u, 7 * u, 6 * u, INK, 0, 0, 180); p.stroke([[x - 9 * u, ey - u], [x + 9 * u, ey - u]], lw); break;
+    case "lid":
+      // open eye: a full dark eye with an upper lid, a lower lid and a lash tick at the outer corner
+      p.ell(lx, ey, 8.6 * u, 7.6 * u, INK, 0);
+      p.ell(lx, ey - 6.3 * u, 8.8 * u, 2.5 * u, skin, 0);
+      p.stroke([[x - 10.1 * u, ey - 6.1 * u], [x + 10.1 * u, ey - 6.1 * u]], lw);
+      p.stroke([[x - 7.4 * u, ey + 7.3 * u], [x + 7.4 * u, ey + 7.3 * u]], 2.4 * u);
+      p.stroke([[x + side * 9.4 * u, ey - 7.6 * u], [x + side * 12.6 * u, ey - 11 * u]], 2.6 * u);
+      p.dot(lx - side * 2 * u, ey - 2.4 * u, 1.5 * u, WHITE);
+      break;
     case "slit": p.ell(lx, ey, 7 * u, 2.6 * u, INK, 0, 0, 180); p.stroke([[x - 9 * u, ey], [x + 9 * u, ey]], lw); break;
     case "happy": p.arc(x, ey + 3 * u, 8 * u, 6 * u, 200, 340, lw); break;
     case "dash": p.stroke([[x - 8.5 * u, ey], [x + 8.5 * u, ey]], lw); break;
@@ -283,7 +292,7 @@ const dmouth = (p: Pen, mx: number, y: number, rx: number, ry: number, u: number
 };
 
 const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) => {
-  const mw = 4 * u;
+  const mw = 4.6 * u;
   switch (kind) {
     case "dash": p.stroke([[mx - 5.5 * u * k, my], [mx + 5.5 * u * k, my - 0.8 * u]], mw); break;
     case "frown": p.arc(mx, my + 3 * u, 6.5 * u * k, 3.5 * u, 200, 340, mw); break;
@@ -308,7 +317,7 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
   skin: string, moustache?: string, stout = false) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
-  const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
+  const ex = (F.eye[0] === "shock" ? 13.5 : 14.6) * u, ey = cy;
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
@@ -316,8 +325,11 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
+    // a crease over a worried/tensed brow reads at close range without changing the flat style
+    if (TENSE[expr]) taper(p, [x - side * 5 * u, by - 5.5 * u], [x + side * 3 * u, by - 8.5 * u], 2.6 * u, 1.2 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
+  p.stroke([[cx + 2 * u * facing, cy + 11 * u], [cx + 5.2 * u * facing, cy + 15 * u]], 2.6 * u);
   mouth(p, F.mouth, mx, my, u);
   if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
@@ -510,7 +522,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
-  if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  if (mode === "sit") {
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+    if (point !== undefined) {
+      // kneeling and pointing: the extended arm goes out in front of the body so it reads over the lap
+      const S = sh(1), dir = facing === -1 ? -1 : 1, k = clamp(point, 0, 1);
+      arms.push({ pts: [S, [S[0] + dir * (0.7 * T.a + 20 * u) * k, S[1] + 0.10 * HH], [S[0] + dir * (1.55 * T.a + 42 * u) * k, S[1] + 0.02 * HH]], front: true });
+    }
+  }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
     arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
