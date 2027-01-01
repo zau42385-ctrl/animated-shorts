@@ -111,4 +111,14 @@ export const buildStreet = (root: THREE.Object3D) => {
     }
   }
   rows.build(root);
+
+  // a plain dark skyline closing the far end of the street: boxes only, no detail, so the road never ends in a void
+  const far = new Batch();
+  const farM = lam("farblock", () => ({ color: "#1b2130" }));
+  const farM2 = lam("farblock2", () => ({ color: "#232a3a" }));
+  for (let i = 0; i < 14; i++) {
+    const z0 = zc - 26 + i * 4.2, w = 3.4 + (i % 3) * 0.9, h = 7 + ((i * 7) % 5) * 2.6;
+    far.add(box(x1 + 6 + (i % 2) * 2.5, x1 + 6 + (i % 2) * 2.5 + w, D0 - 1, D0 + h, z0, z0 + 3.6), i % 2 ? farM : farM2);
+  }
+  far.build(root);
 };
