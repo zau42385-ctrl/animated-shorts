@@ -107,6 +107,27 @@ jobs:
           END=$(date +%s)
           echo "chunk ${{ matrix.chunk.i }} rendered ${{ matrix.chunk.frames }} frames in $((END-START)) s" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Retry chunk ${{ matrix.chunk.i }} once (frames ${{ matrix.chunk.start }}-${{ matrix.chunk.end }})
+        if: failure()
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          START=$(date +%s)
+          npx remotion render src/index.ts "${{ github.event.inputs.composition }}" \
+            out/part-${{ matrix.chunk.i }}.mp4 \
+            --codec=h264 \
+            --crf=${{ github.event.inputs.crf }} \
+            --scale=${{ github.event.inputs.scale }} \
+            --concurrency=4 \
+            --gl=swangle \
+            --timeout=240000 \
+            --log=info \
+            --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} 2>&1 | tee -a render.log
+          END=$(date +%s)
+          echo "chunk ${{ matrix.chunk.i }} retry rendered ${{ matrix.chunk.frames }} frames in $((END-START)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: GL / driver lines
         if: always()
         run: |
