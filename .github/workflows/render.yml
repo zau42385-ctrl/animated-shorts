@@ -125,13 +125,17 @@ jobs:
       - name: Mux the soundtrack (only when a mix is committed)
         if: ${{ inputs.stills == '' }}
         run: |
-          if [ -f public/bystander-mix.wav ]; then
-            ffmpeg -y -i out/video.mp4 -i public/bystander-mix.wav \
+          MIX=""
+          for c in public/quiet-mix.wav public/quiet-mix.flac public/bystander-mix.wav; do
+            if [ -f "$c" ]; then MIX="$c"; break; fi
+          done
+          if [ -n "$MIX" ]; then
+            ffmpeg -y -i out/video.mp4 -i "$MIX" \
               -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest out/final.mp4
-            echo "muxed with public/bystander-mix.wav"
+            echo "muxed with $MIX"
             mv out/final.mp4 out/video.mp4
           else
-            echo "::notice::no public/bystander-mix.wav committed - shipping a silent video"
+            echo "::notice::no mix committed - shipping a silent video"
           fi
 
       - name: Upload the stills

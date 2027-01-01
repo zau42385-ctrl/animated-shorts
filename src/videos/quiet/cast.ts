@@ -703,8 +703,8 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
     case 7: {
       // the girl runs back, puts the coin in his hand, runs off
       P_(cam, out, 900, HERO, 74.0, 57.4, { mode: "sit", expr: "neutral", blink: lidAt(t, 900), tilt: q(0.012 * Math.sin(t * 1.2), 20) });
-      const runIn = Math.min(1, u / 6), runOut = Math.max(0, Math.min(1, (u - 12) / 5));
-      const gx = 79 - runIn * 4.1 + runOut * 5.5;
+      const runIn = Math.min(1, u / 6), runOut = Math.max(0, Math.min(1, (u - 15) / 4.5));
+      const gx = 79 - runIn * 4.1 + runOut * 6.0;
       P_(cam, out, 903, KIDG, gx, 58.1, { mode: "stroll", phase: q((u * 2.0) % 1, 24), expr: runOut > 0 ? "grin" : "smile", blink: lidAt(t, 903) }, 0.78);
       break;
     }
