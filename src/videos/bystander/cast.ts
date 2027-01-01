@@ -476,6 +476,8 @@ export { FPS };
 
 // ---------------- modern night street (Bystander Effect) ----------------
 // Outfits: modern clothes, no hats, no uniforms. The crowd is deliberately ordinary.
+const WOMAN: Outfit = { jacket: "#b8536a", pants: "#2a2630", boots: "#1a1c20", hat: null, hair: "#241a14", dress: "#b8536a" };
+const BLUE: Outfit = { jacket: "#2f6fd0", pants: "#2b3038", boots: "#14161a", hat: null, hair: "#1b1512" };
 const MODERN: Outfit[] = [
   { jacket: "#2f3d55", pants: "#22262e", boots: "#14161a", hat: null, hair: "#241a14" },
   { jacket: "#6b3f2e", pants: "#2b3038", boots: "#1a1c20", hat: null, hair: "#120e0a" },
@@ -488,41 +490,50 @@ const MODERN: Outfit[] = [
 /** the crowd, the man on the ground, the woman who points, the man who calls */
 export const streetCast = (cam: CamInfo, t: number, out: Stage, k: { fallen: boolean; point: number; call: number }) => {
   const { zc, half, walk } = STREET;
-  // 40 bystanders: 24 standing on both pavements, 16 strolling past
-  for (let i = 0; i < 40; i++) {
+  const FX = STREET.x0 + 26, FZ = zc - 0.6;             // the man on the ground
+  const WX = FX + 1.4, WZ = zc + 0.8;                    // the woman, kneeling beside him
+  const CX = FX + 4.2, CZ = zc + 1.2;                    // the man in the blue jacket she points at
+  const kneel = k.point, call = k.call;
+
+  // the crowd: 64 people packed along both pavements and the road edges, nobody smiling
+  const QUIET: Expr[] = ["neutral", "nervous", "shock", "neutral", "dazed"];
+  for (let i = 0; i < 64; i++) {
     const side = i % 2 ? 1 : -1;
-    const stroll = i >= 24;
-    const x = STREET.x0 + 8 + ((i * 3.7) % (STREET.x1 - STREET.x0 - 14));
-    const z = zc + side * (half + 0.5 + (i % 5) * 0.42);
+    const row = i % 4;                                   // 0-1 pavement, 2-3 road edge
+    const stroll = i % 7 === 3 || i % 7 === 5;
+    const x = STREET.x0 + 4 + ((i * 2.15) % (STREET.x1 - STREET.x0 - 10));
+    const z = zc + side * (row < 2 ? half + 0.45 + (row % 2) * 0.55 : half - 0.35 - (row - 2) * 0.45);
     const o = MODERN[i % MODERN.length];
     const who: Who = { i: i + 300, o, okey: `m${i % MODERN.length}` };
-    // looking around: head turns toward the fallen man, then back at each other
-    const look = q(Math.sin(t * 0.7 + i * 1.7), 12) * 0.6;
-    const expr: Expr = (["neutral", "nervous", "shock", "neutral"] as Expr[])[i % 4];
+    // they keep looking at the man, then at each other: head turns, no walking away
+    const look = q(Math.sin(t * 0.55 + i * 1.7) * 0.7, 12);
+    const expr = QUIET[i % QUIET.length];
     const fo: FrontOpts = stroll
-      ? { mode: "stroll", phase: (t * 1.6 + i * 0.31) % 1, expr, blink: lidAt(t, i + 7) }
+      ? { mode: "stroll", phase: (t * 1.35 + i * 0.31) % 1, expr, blink: lidAt(t, i + 7), look }
       : { mode: "stand", expr, look, blink: lidAt(t, i + 11), tilt: Math.sin(t * 0.5 + i) * 0.02 };
     out.places.push(person(cam, who, x, D0, z, { side: false, mirror: false }, fo, {}));
     blob(out, x, D0, z);
   }
-  // the man on the ground, centre of the road, in front of the lens
-  const fx = STREET.x0 + 26;
+
+  // the man on the ground, in the middle of the road
   if (k.fallen) {
-    out.places.push({ ...person(cam, { i: 401, o: MODERN[1], okey: "fallen" }, fx, D0 + 0.42, zc - 0.6,
+    out.places.push({ ...person(cam, { i: 401, o: MODERN[1], okey: "fallen" }, FX, D0 + 0.42, FZ,
       { side: false, mirror: false }, { mode: "fall", expr: "pained", blink: lidAt(t, 401) }, {}), roll: -Math.PI / 2 });
+    blob(out, FX, D0, FZ, 1.2);
   }
-  // the woman who finally points: kneels in, then the arm goes up
-  const wx = fx + 1.9, wz = zc + 1.1;
-  const kneel = smooth(k.point);
-  const wo: FrontOpts = { mode: "stand", expr: kneel > 0.5 ? "stern" : "nervous", facing: -1,
-    wave: kneel > 0.55 ? q(1.0 + 0.08 * Math.sin(t * 6), 40) : undefined, blink: lidAt(t, 402) };
-  out.places.push({ ...person(cam, { i: 402, o: MODERN[4], okey: "woman" }, wx, D0 - 0.35 * kneel, wz,
-    { side: false, mirror: false }, wo, {}), scale: 0.92 });
-  blob(out, wx, D0, wz, 0.92);
-  // the man in the blue jacket who makes the call
-  const mx = fx + 4.6, mz = zc + 2.4;
-  const mo: FrontOpts = { mode: "stand", expr: k.call > 0.5 ? "relief" : "nervous", facing: 1,
-    wave: k.call > 0.4 ? q(0.85 + 0.05 * Math.sin(t * 4), 40) : undefined, blink: lidAt(t, 403) };
-  out.places.push(person(cam, { i: 403, o: MODERN[0], okey: "caller" }, mx, D0, mz, { side: false, mirror: false }, mo, {}));
-  blob(out, mx, D0, mz);
+
+  // the woman: kneels beside him (sit pose = knees down), turns to the man in the blue jacket and points
+  const wo: FrontOpts = { mode: "sit", expr: kneel > 0.45 ? "shock" : "nervous", facing: 1,
+    point: kneel, blink: lidAt(t, 402), headTilt: -0.06 * kneel };
+  out.places.push({ ...person(cam, { i: 402, o: WOMAN, okey: "woman" }, WX, D0 - 0.12 * kneel, WZ,
+    { side: false, mirror: false }, wo, {}), yaw: 0.22 });
+  blob(out, WX, D0, WZ);
+
+  // the man in the blue jacket: stands where she points, phone comes up when he calls
+  const mo: FrontOpts = { mode: "stand", expr: call > 0.5 ? "relief_open" : "nervous", facing: -1,
+    point: call > 0.35 && call < 0.75 ? 0.55 : undefined,
+    wave: call >= 0.75 ? q(0.95 + 0.05 * Math.sin(t * 5), 40) : undefined,
+    blink: lidAt(t, 403), headTilt: 0.05 };
+  out.places.push({ ...person(cam, { i: 403, o: BLUE, okey: "caller" }, CX, D0, CZ, { side: false, mirror: false }, mo, {}), yaw: -0.3 });
+  blob(out, CX, D0, CZ);
 };

@@ -66,7 +66,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     if (typeof d === "function") d.call(fx.ink);
   }, [fx]);
   const post = useMemo(() => (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={Number((getInputProps() as { post?: { msaa?: number } }).post?.msaa ?? 4)}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
       {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : null}
       {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : null}

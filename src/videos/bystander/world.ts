@@ -389,6 +389,7 @@ export class World {
     }
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
+      m.visible = s.light !== "night"; // a night sky has no bright cloud quads (they read as light shafts)
       m.lookAt(cam.position.x, m.position.y, cam.position.z);
       mat.map = this.cloudMaps[s.light][i % 4];
     }
