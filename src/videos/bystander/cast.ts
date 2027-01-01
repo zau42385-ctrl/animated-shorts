@@ -479,12 +479,12 @@ export { FPS };
 const WOMAN: Outfit = { jacket: "#b8536a", pants: "#2a2630", boots: "#1a1c20", hat: null, hair: "#241a14", dress: "#b8536a" };
 const BLUE: Outfit = { jacket: "#2f6fd0", pants: "#2b3038", boots: "#14161a", hat: null, hair: "#1b1512" };
 const MODERN: Outfit[] = [
-  { jacket: "#2f3d55", pants: "#22262e", boots: "#14161a", hat: null, hair: "#241a14" },
-  { jacket: "#6b3f2e", pants: "#2b3038", boots: "#1a1c20", hat: null, hair: "#120e0a" },
-  { jacket: "#3f5a4a", pants: "#33383f", boots: "#15171b", hat: null, hair: "#2a1f16" },
-  { jacket: "#8a8f99", pants: "#262a31", boots: "#101215", hat: null, hair: "#1b1512" },
-  { jacket: "#4a3a5c", pants: "#2a2e36", boots: "#14161a", hat: null, hair: "#20180f" },
-  { jacket: "#2b4a63", pants: "#31353d", boots: "#171a1e", hat: null, hair: "#100c09" },
+  { jacket: "#2f3d55", pants: "#22262e", boots: "#14161a", hat: null, hair: "#241a14", style: "coat" },
+  { jacket: "#6b3f2e", pants: "#2b3038", boots: "#1a1c20", hat: null, hair: "#120e0a", style: "shirt" },
+  { jacket: "#3f5a4a", pants: "#33383f", boots: "#15171b", hat: null, hair: "#2a1f16", style: "tee" },
+  { jacket: "#8a8f99", pants: "#262a31", boots: "#101215", hat: null, hair: "#1b1512", style: "hoodie" },
+  { jacket: "#4a3a5c", pants: "#2a2e36", boots: "#14161a", hat: null, hair: "#20180f", style: "coat" },
+  { jacket: "#2b4a63", pants: "#31353d", boots: "#171a1e", hat: null, hair: "#100c09", style: "tee" },
 ];
 
 /** the crowd, the man on the ground, the woman who points, the man who calls */

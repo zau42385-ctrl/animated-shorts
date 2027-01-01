@@ -61,7 +61,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default (inputProps post.grain): the reference measures no grain and it quadruples the file size
   }), [camera, scene]);
   useEffect(() => () => {
-    // R3F/EffectComposer can drop the effect before this cleanup runs; dispose only what is still disposable.
+    // guarded: InkPass.dispose is missing on some postprocessing builds and the plain call throws during unmount
     const d = (fx.ink as unknown as { dispose?: () => void } | undefined)?.dispose;
     if (typeof d === "function") d.call(fx.ink);
   }, [fx]);

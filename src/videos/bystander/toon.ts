@@ -17,6 +17,7 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
+  style?: "shirt" | "coat" | "tee" | "hoodie";
   build?: Build;
 };
 type P2 = [number, number];
@@ -585,10 +586,26 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[xc - 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc - 3.5 * u], [xc + 3.5 * u, yc + 3.5 * u], [xc - 3.5 * u, yc + 3.5 * u]], "#d9dde0", 1.5 * u);
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      for (let i = 0; i < 4; i++) {
+      const style = o.style ?? "shirt";
+      if (style === "shirt" || style === "coat") for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
+      }
+      if (style === "coat") {
+        // an open overcoat: a dark seam down the middle and two lapels off the collar
+        const cx2 = tcx + 2 * u * facing;
+        p.stroke([[cx2, chin + 0.1 * HH], [cx2 + 1.5 * u, torsoBot - 0.02 * HH]], 2.4 * u, shade(o.jacket, 0.55));
+        for (const sd of [-1, 1]) p.band([[cx2, chin + 0.04 * HH], [cx2 + sd * 0.34 * T.a, chin + 0.3 * HH]], shade(o.jacket, 0.8), 3.2 * u, 1.2 * u);
+      }
+      if (style === "tee") {
+        // crew neckline, no buttons
+        p.arc(tcx + 1.5 * u * facing, chin + 0.02 * HH, 0.2 * T.a, 0.07 * HH, 20, 160, 2.6 * u, shade(o.jacket, 0.6));
+      }
+      if (style === "hoodie") {
+        // hood bunched behind the neck + two drawstrings
+        p.ell(tcx - 1 * u * facing, chin + 0.02 * HH, 0.36 * T.a, 0.1 * HH, shade(o.jacket, 0.78), 2.2 * u);
+        for (const sd of [-1, 1]) p.stroke([[tcx + sd * 3 * u, chin + 0.12 * HH], [tcx + sd * 4.5 * u, chin + 0.42 * HH]], 1.8 * u, "#e8e4da");
       }
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
