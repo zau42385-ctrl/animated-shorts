@@ -1,0 +1,143 @@
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composition id (BridgeShort or OurShort)"
+        default: "BridgeShort"
+        required: true
+      frames:
+        description: "Optional frame range, e.g. 0-149 (empty = whole composition)"
+        default: ""
+        required: false
+      scale:
+        description: "1 = 1080x1920, 1.3333 = 1440x2560"
+        default: "1"
+        required: true
+      crf:
+        description: "h264 quality (lower = better)"
+        default: "16"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine info
+        run: |
+          echo "cores: $(nproc)"
+          free -h
+          lscpu | grep -E "Model name|^CPU\(s\)|MHz" | head -4
+          df -h /
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome Headless Shell for Remotion
+        run: npx remotion browser ensure
+
+      - name: Verify the Kenney models
+        run: |
+          set -e
+          n=$(ls public/bridge/kenney/*.glb | wc -l)
+          echo "GLB models in repo: $n"
+          du -sh public/bridge/kenney
+          test "$n" -ge 26
+
+      - name: Render
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          FRAMES="${{ github.event.inputs.frames }}"
+          ARGS=""
+          if [ -n "$FRAMES" ]; then ARGS="--frames=$FRAMES"; fi
+          START=$(date +%s)
+          npx remotion render src/index.ts "${{ github.event.inputs.composition }}" \
+            out/video.mp4 \
+            --codec=h264 \
+            --crf=${{ github.event.inputs.crf }} \
+            --scale=${{ github.event.inputs.scale }} \
+            --concurrency=4 \
+            --gl=swangle \
+            --log=info \
+            $ARGS 2>&1 | tee render.log
+          END=$(date +%s)
+          SECS=$((END-START))
+          BYTES=$(stat -c%s out/video.mp4)
+          {
+            echo "### render result"
+            echo "- render seconds: $SECS"
+            echo "- file bytes: $BYTES"
+            echo "- mp4 size: $(du -h out/video.mp4 | cut -f1)"
+            echo "- composition: ${{ github.event.inputs.composition }}"
+            echo "- frames input: ${FRAMES:-whole composition}"
+            echo "- scale: ${{ github.event.inputs.scale }}  crf: ${{ github.event.inputs.crf }}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: GL / driver lines
+        if: always()
+        run: |
+          echo "--- GL / driver / error lines from the render log ---"
+          grep -inE "gl=|webgl|swangle|angle|swiftshader|gpu|vulkan|glsl|error|fail" render.log | head -60 || echo "(no matching lines)"
+
+      - name: Still frame for inspection
+        if: success()
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          npx remotion still src/index.ts "${{ github.event.inputs.composition }}" out/frame.png \
+            --frame=60 --scale=0.5 --gl=swangle 2>&1 | tail -20 || true
+          ls -la out || true
+
+      - name: Upload the mp4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_id }}
+          path: out/video.mp4
+          retention-days: 7
+
+      - name: Upload the still
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-${{ github.run_id }}
+          path: out/frame.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload the render log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-${{ github.run_id }}
+          path: render.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Publish mp4 + still as a release asset
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="render-${{ github.run_id }}"
+          gh release create "$TAG" out/video.mp4 out/frame.png \
+            --title "Render ${{ github.run_id }} (${{ github.event.inputs.composition }})" \
+            --notes "Automated render. frames=${FRAMES:-whole} scale=${{ github.event.inputs.scale }} crf=${{ github.event.inputs.crf }}" \
+            || gh release upload "$TAG" out/video.mp4 out/frame.png --clobber
