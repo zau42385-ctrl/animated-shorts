@@ -611,7 +611,12 @@ const SLEEP: Outfit = { jacket: "#4a4640", pants: "#33353a", boots: "#22242a", h
 const FIGHT_A: Outfit = { jacket: "#8a4a3a", pants: "#2f333b", boots: "#1d1f24", hat: null, hair: "#1a1512", style: "tee" };
 const FIGHT_B: Outfit = { jacket: "#3f5a72", pants: "#2f333b", boots: "#1d1f24", hat: null, hair: "#20180f", style: "tee" };
 
+/** no character may stand closer than this to the lens: a 2.16 m billboard at ~1 m fills the frame and reads as a
+ *  giant translucent face over the shot. The push is radial and continuous, so nobody pops in or out. */
+const LENS_CLEAR = 2.5;
 const P_ = (cam: CamInfo, out: Stage, i: number, o: Outfit, x: number, z: number, fo: FrontOpts, sc = 1) => {
+  const dx = x - cam.pos.x, dz = z - cam.pos.z, d = Math.hypot(dx, dz);
+  if (d > 1e-3 && d < LENS_CLEAR) { const k = LENS_CLEAR / d; x = cam.pos.x + dx * k; z = cam.pos.z + dz * k; }
   out.places.push(person(cam, { i, o, okey: `q${i}` }, x, D0, z, { side: false, mirror: false }, fo, {}, sc));
   blob(out, x, D0, z, sc);
 };

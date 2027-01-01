@@ -73,6 +73,36 @@ export const maxDist = (id: number) => {
   if (!(id in ORIG_D)) { const c = camAt(id, SHOTS[id - 1].a + 10); ORIG_D[id] = Math.hypot(c.pos[0] - c.look[0], c.pos[1] - c.look[1], c.pos[2] - c.look[2]); }
   return ORIG_D[id] > 8 ? 14 : 8;
 };
+
+/** every character the cast places at time t (crowd + named), before the lens push */
+export function allChars(scene: number, t: number): { name: string; x: number; z: number }[] {
+  const out: { name: string; x: number; z: number }[] = subs(scene, t).map((s) => ({ name: s.name, x: s.x, z: s.z }));
+  const crowd = (n: number, x0: number, x1: number, seed: number) => {
+    for (let i = 0; i < n; i++) {
+      const sp = 0.5 + (i % 6) * 0.13;
+      const x = x0 + ((i * 3.1 + t * 1.1 * sp * 4) % (x1 - x0));
+      const z = 62 + (i % 2 ? 1 : -1) * (3.8 + (i % 3) * 0.5);
+      out.push({ name: `c${seed}_${i}`, x, z });
+    }
+  };
+  switch (scene) {
+    case 1: crowd(22, 26, 58, 700); break;
+    case 2: for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; out.push({ name: `ring${i}`, x: 56 + Math.cos(a) * 3.1, z: 62 + Math.sin(a) * 2.2 }); } break;
+    case 3: crowd(10, 22, 50, 740); break;
+    case 4: crowd(12, 30, 58, 760); break;
+    case 5: crowd(8, 58, 82, 780); break;
+    case 6: crowd(7, 60, 90, 800); break;
+    case 8: crowd(16, 60, 96, 820); break;
+    default: break;
+  }
+  return out;
+}
+export const LENS_CLEAR = 2.5;
+/** the same radial push the cast applies, so a check here mirrors what is rendered */
+export function pushed(c: { x: number; z: number }, p: THREE.Vector3) {
+  const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz);
+  return d > 1e-3 && d < LENS_CLEAR ? { x: p.x + (dx * LENS_CLEAR) / d, z: p.z + (dz * LENS_CLEAR) / d } : { x: c.x, z: c.z };
+}
 /** shots whose subject is not the protagonist (an insert or a passer-by beat) */
 export const SUBJECT_OVERRIDE: Record<number, Sub[]> = {
   // the sleeping man lies on the ground (the billboard is rolled -90 deg, so his head points along +x)
@@ -85,7 +115,12 @@ export function scoreShot(id: number, cam: (f: number) => { pos: THREE.Vector3; 
     const { pos, look, fov } = cam(f);
     if (insideGeom(pos)) bad += 3;
     if (pos.z < 56.6 || pos.z > 67.4 || pos.x < 19 || pos.x > 95 || pos.y > D0 + 3.6 || pos.y < D0 + 0.7) bad += 10;
-    for (const sb of (SUBJECT_OVERRIDE[id] ?? subs(s.scene ?? 1, f / 30))) {
+    for (const c of allChars(s.scene ?? 1, f / 30)) {
+      const q = pushed(c, pos);
+      if (Math.hypot(q.x - pos.x, q.z - pos.z) < LENS_CLEAR - 1e-3) bad += 3; // nobody may crowd the lens
+    }
+    for (const raw of (SUBJECT_OVERRIDE[id] ?? subs(s.scene ?? 1, f / 30))) {
+      const q = pushed(raw, pos); const sb = { ...raw, x: q.x, z: q.z };
       const head = new THREE.Vector3(sb.x, headY(sb), sb.z), body = new THREE.Vector3(sb.x, bodyY(sb), sb.z);
       const d = pos.distanceTo(body);
       if (d < MIN_D || d > maxD) bad += 3;

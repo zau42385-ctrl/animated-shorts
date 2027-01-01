@@ -32,10 +32,10 @@ shot 31  OK
 shot 32  OK
 shot 33  OK
 shot 34  OK
-shot 35  FAIL  score 2.0
-shot 36  FAIL  score 10.0
+shot 35  OK
+shot 36  OK
 shot 37  OK
 shot 38  OK
 shot 39  OK
 
-37/39 shots pass
+39/39 shots pass
