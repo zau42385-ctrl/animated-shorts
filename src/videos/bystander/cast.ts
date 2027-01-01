@@ -502,7 +502,11 @@ export const streetCast = (cam: CamInfo, t: number, out: Stage, k: { fallen: boo
   for (let i = 0; i < 66; i++) {
     const o = MODERN[i % MODERN.length];
     const who: Who = { i: i + 300, o, okey: `m${i % MODERN.length}` };
-    const look = q(Math.sin(t * 0.55 + i * 1.7) * 0.75, 12);
+    // heads drift between the man and each other, then everyone turns toward the woman the moment she points
+    const turn = smooth((t - 42.5) / 1.2);
+    const a2 = (i / 46) * Math.PI * 2 + 0.4;
+    const toWoman = i < 46 ? -Math.cos(a2) : (i % 2 ? 0.6 : -0.6);
+    const look = q((1 - turn) * Math.sin(t * 0.55 + i * 1.7) * 0.75 + turn * toWoman, 12);
     const expr = QUIET[i % QUIET.length];
     let x: number, z: number, stroll = false, sc = SIZES[i % SIZES.length];
     if (i < 46) {

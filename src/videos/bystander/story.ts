@@ -51,15 +51,17 @@ export const SHOTS: ShotDef[] = [
   { id: 5, a: 600, b: 810, light: "night", crowd: "street", tau: (t) => t },
   { id: 6, a: 810, b: 1010, light: "night", crowd: "street", tau: (t) => t },
   { id: 7, a: 1010, b: 1130, light: "night", crowd: "street", tau: (t) => t },
-  { id: 8, a: 1130, b: 1280, light: "night", crowd: "street", tau: (t) => t },
-  { id: 9, a: 1280, b: 1400, light: "night", crowd: "street", tau: (t) => t },
-  { id: 10, a: 1400, b: 1560, light: "night", crowd: "street", tau: (t) => t },
-  { id: 11, a: 1560, b: 1730, light: "night", crowd: "street", tau: (t) => t },
-  { id: 12, a: 1730, b: 1800, light: "night", crowd: "street", tau: (t) => t },
-  { id: 13, a: 1800, b: TOTAL, light: "night", crowd: "street", tau: (t) => t },
+  { id: 8, a: 1130, b: 1190, light: "night", crowd: "street", tau: (t) => t },
+  { id: 9, a: 1190, b: 1280, light: "night", crowd: "street", tau: (t) => t },
+  { id: 10, a: 1280, b: 1377, light: "night", crowd: "street", tau: (t) => t },
+  { id: 11, a: 1377, b: 1476, light: "night", crowd: "street", tau: (t) => t },
+  { id: 12, a: 1476, b: 1506, light: "night", crowd: "street", tau: (t) => t },
+  { id: 13, a: 1506, b: 1730, light: "night", crowd: "street", tau: (t) => t },
+  { id: 14, a: 1730, b: 1800, light: "night", crowd: "street", tau: (t) => t },
+  { id: 15, a: 1800, b: 2010, light: "night", crowd: "street", tau: (t) => t },
 ];
 /** crossfades (frames) at place/time changes; a white 4-frame flash after the hook */
-export const XFADE: Record<number, number> = { 9: 6, 11: 6, 13: 6 };
+export const XFADE: Record<number, number> = { 9: 6, 13: 6, 15: 6 };
 export const FLASH_AT = -1000;
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
@@ -193,7 +195,7 @@ const S15c = (f: number): Shot => {
     look: [0, 1, 2].map((i) => a.look[i] + (L[i] - a.look[i]) * s) as V3, fov: (a.fov ?? 40) + (44 - (a.fov ?? 40)) * s, roll: 0 };
 };
 
-// ---- Bystander Effect: one night street, cameras along the road (all framings face the fallen man at x 44, z 61.4) ----
+// ---- Bystander Effect: one night street. Every cut lands on a line of the voice-over (see words.json) ----
 const C1 = (f: number) => dolly([24, D0 + 3.1, 56.8], [44.6, D0 + 1.1, 62.2], pushK(f, 0, 0.0014), { fov: 48 });
 const C2 = (f: number) => dolly([34.5, D0 + 8.6, 55.2], [45.0, D0 + 0.7, 62.0], pushK(f, 110, 0.0012), { fov: 52 });
 const C3 = (f: number) => dolly([43, D0 + 1.55, 58.2], [48, D0 + 1.7, 62.4], pushK(f, 240, 0.0014), { fov: 36, roll: -0.03 });
@@ -201,13 +203,14 @@ const C4 = (f: number) => dolly([46.5, D0 + 1.6, 59.0], [47.2, D0 + 1.72, 62.0],
 const C5 = (f: number) => dolly([38, D0 + 2.2, 65.6], [50, D0 + 1.5, 62.0], pushK(f, 600, 0.0014), { fov: 42, roll: 0.03 });
 const C6 = (f: number) => dolly([44, D0 + 1.9, 66.2], [47, D0 + 1.6, 60.4], pushK(f, 810, 0.0013), { fov: 40 });
 const C7 = (f: number) => dolly([52, D0 + 2.8, 58.0], [44.6, D0 + 0.4, 61.4], pushK(f, 1010, 0.0018), { fov: 38 });
-const C8 = (f: number) => dolly([43.2, D0 + 0.9, 59.6], [44.6, D0 + 0.45, 61.2], pushK(f, 1130, 0.0012), { fov: 32 });
-const C9 = (f: number) => dolly([43.6, D0 + 1.5, 59.4], [47.0, D0 + 1.15, 62.9], pushK(f, 1280, 0.0012), { fov: 34, roll: -0.025 });
-const C10 = (f: number) => dolly([46.4, D0 + 1.55, 60.2], [48.4, D0 + 1.55, 63.3], pushK(f, 1400, 0.0012), { fov: 32, roll: 0.02 });
-const C11 = (f: number) => dolly([47.0, D0 + 1.7, 60.0], [49.4, D0 + 1.5, 63.4], pushK(f, 1560, 0.0012), { fov: 34 });
-const C12 = (f: number) => dolly([42, D0 + 2.4, 66.0], [47, D0 + 1.4, 61.6], pushK(f, 1560, 0.0012), { fov: 40 });
-const C13 = (f: number) => dolly([45.0, D0 + 1.3, 59.4], [46.6, D0 + 1.15, 63.2], pushK(f, 1730, 0.001), { fov: 30 });
-const C14 = (f: number) => dolly([36, D0 + 2.2, 58.4], [48, D0 + 1.0, 62.4], pushK(f, 1800, 0.0012), { fov: 44 });
+const C8 = (f: number) => dolly([43.0, D0 + 0.78, 59.6], [44.2, D0 + 0.45, 61.2], pushK(f, 1130, 0.0012), { fov: 34 });
+const C9 = (f: number) => dolly([44.4, D0 + 1.6, 58.6], [46.4, D0 + 1.1, 62.6], pushK(f, 1190, 0.0012), { fov: 38, roll: -0.02 });
+const C10 = (f: number) => dolly([43.6, D0 + 1.5, 59.4], [47.0, D0 + 1.15, 62.9], pushK(f, 1280, 0.0012), { fov: 34, roll: -0.025 });
+const C11 = (f: number) => dolly([46.4, D0 + 1.55, 60.2], [48.4, D0 + 1.55, 63.3], pushK(f, 1377, 0.0012), { fov: 32, roll: 0.02 });
+const C12 = (f: number) => dolly([46.9, D0 + 1.5, 60.6], [48.3, D0 + 1.6, 63.2], pushK(f, 1476, 0.0012), { fov: 30 });
+const C13 = (f: number) => dolly([42, D0 + 2.4, 66.0], [47, D0 + 1.4, 61.6], pushK(f, 1506, 0.0011), { fov: 40 });
+const C14 = (f: number) => dolly([45.0, D0 + 1.3, 59.4], [46.6, D0 + 1.15, 63.2], pushK(f, 1730, 0.001), { fov: 30 });
+const C15 = (f: number) => dolly([36, D0 + 2.2, 58.4], [48, D0 + 1.0, 62.4], pushK(f, 1800, 0.0012), { fov: 44 });
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: C1 }],
   2: [{ f: 110, s: C2 }],
@@ -217,11 +220,13 @@ const CAMS: Record<number, Key[]> = {
   6: [{ f: 810, s: C6 }],
   7: [{ f: 1010, s: C7 }],
   8: [{ f: 1130, s: C8 }],
-  9: [{ f: 1280, s: C9 }],
-  10: [{ f: 1400, s: C10 }],
-  11: [{ f: 1560, s: C11 }],
-  12: [{ f: 1730, s: C12 }],
-  13: [{ f: 1800, s: C13 }, { f: 1880, dur: 40, s: C14 }],
+  9: [{ f: 1190, s: C9 }],
+  10: [{ f: 1280, s: C10 }],
+  11: [{ f: 1377, s: C11 }],
+  12: [{ f: 1476, s: C12 }],
+  13: [{ f: 1506, s: C13 }],
+  14: [{ f: 1730, s: C14 }],
+  15: [{ f: 1800, s: C15 }],
 };
 
 // impact kicks (reference v14): the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in
@@ -267,10 +272,12 @@ export const DOF: Dof[] = [
   { f: 600, cInf: 10 },
   { f: 810, cInf: 9 },
   { f: 1010, cInf: 8 },
-  { f: 1130, cInf: 14 },
+  { f: 1130, cInf: 15 },
+  { f: 1190, cInf: 12 },
   { f: 1280, cInf: 12 },
-  { f: 1400, cInf: 13 },
-  { f: 1560, cInf: 12 },
+  { f: 1377, cInf: 13 },
+  { f: 1476, cInf: 14 },
+  { f: 1506, cInf: 10 },
   { f: 1730, cInf: 15 },
   { f: 1800, cInf: 8 },
 ];
