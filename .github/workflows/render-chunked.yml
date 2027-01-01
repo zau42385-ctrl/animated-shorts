@@ -7,9 +7,13 @@ on:
         description: "Composition id (BridgeShort or OurShort)"
         default: "BridgeShort"
         required: true
+      start_frame:
+        description: "First frame of the range to render"
+        default: "0"
+        required: true
       total_frames:
-        description: "Frames of the composition to render (2025 = whole BridgeShort)"
-        default: "2025"
+        description: "How many frames to render from start_frame"
+        default: "2010"
         required: true
       chunks:
         description: "How many parallel jobs to split the render into"
@@ -36,13 +40,13 @@ jobs:
       - name: Split the frame range
         id: split
         run: |
-          python3 - "${{ github.event.inputs.total_frames }}" "${{ github.event.inputs.chunks }}" <<'PY' >> "$GITHUB_OUTPUT"
+          python3 - "${{ github.event.inputs.total_frames }}" "${{ github.event.inputs.chunks }}" "${{ github.event.inputs.start_frame }}" <<'PY' >> "$GITHUB_OUTPUT"
           import sys, json
-          total = int(sys.argv[1]); n = int(sys.argv[2])
+          total = int(sys.argv[1]); n = int(sys.argv[2]); start = int(sys.argv[3])
           out = []
           for i in range(n):
-              a = total * i // n
-              b = total * (i + 1) // n - 1
+              a = start + total * i // n
+              b = start + total * (i + 1) // n - 1
               out.append({"i": i, "start": a, "end": b, "frames": b - a + 1})
           print("ranges=" + json.dumps(out))
           print("plan=" + json.dumps(out))
@@ -167,7 +171,7 @@ jobs:
           TMP: ${{ runner.temp }}
         run: |
           npx remotion still src/index.ts "${{ github.event.inputs.composition }}" out/frame.png \
-            --frame=60 --scale=0.5 --gl=swangle --timeout=240000 2>&1 | tail -10 || true
+            --frame=${{ github.event.inputs.start_frame }} --scale=0.5 --gl=swangle --timeout=240000 2>&1 | tail -10 || true
           ls -la out* || true
 
       - name: Upload the mp4
