@@ -74,19 +74,34 @@ export const buildStreet = (root: THREE.Object3D) => {
     const g4 = new THREE.CylinderGeometry(0.14, 0.16, 0.75, 8); g4.translate(hx, y + 0.37, zc + half + 0.9);
     b.add(g4, hyd);
   }
-  // warm shop windows on the ground floor of both rows: the only warm source, for contrast against the cold night
-  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, 0.62), fog: true });
+  // warm shop windows on the ground floor: a recessed frame, a 2x2 mullion grid and a lit interior behind it.
+  // Built from boxes only, so nothing can ever read as a flat panel lying on the road.
+  const frameM = lam("winframe", () => ({ color: "#20242c" }));
+  const glassM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.02, 0.70, 0.36) });
+  const sillM = lam("sill", () => ({ color: "#6b6f78" }));
   for (const side of [-1, 1]) {
-    const zc2 = zc + side * (half + walk + 0.06);
+    const zw = zc + side * (half + walk + 0.05);
     for (let x = x0 + 18; x < x1 - 6; x += 11) {
-      const w2 = 3.2 + ((x | 0) % 3) * 0.6;
-      const q = new THREE.PlaneGeometry(w2, 1.9);
-      if (side > 0) q.rotateY(Math.PI);          // face the street, THEN place it
-      q.translate(x, D0 + 1.55, zc2);
-      b.add(q, glow);
+      const w2 = 2.4 + ((x | 0) % 3) * 0.35, h2 = 1.75, y0 = D0 + 0.95, y1 = y0 + h2;
+      const zf = zw - side * 0.16;                     // frame face, just proud of the wall
+      // outer frame
+      b.add(box(x - w2 / 2, x + w2 / 2, y0 - 0.12, y0, zf - 0.06, zf + 0.06), frameM);
+      b.add(box(x - w2 / 2, x + w2 / 2, y1, y1 + 0.12, zf - 0.06, zf + 0.06), frameM);
+      b.add(box(x - w2 / 2 - 0.12, x - w2 / 2, y0, y1, zf - 0.06, zf + 0.06), frameM);
+      b.add(box(x + w2 / 2, x + w2 / 2 + 0.12, y0, y1, zf - 0.06, zf + 0.06), frameM);
+      // mullions: one vertical, one horizontal -> four panes
+      b.add(box(x - 0.06, x + 0.06, y0, y1, zf - 0.07, zf + 0.07), frameM);
+      b.add(box(x - w2 / 2, x + w2 / 2, y0 + h2 / 2 - 0.05, y0 + h2 / 2 + 0.05, zf - 0.07, zf + 0.07), frameM);
+      // lit panes, recessed behind the mullions
+      for (const dx of [-1, 1]) for (const dy of [0, 1]) {
+        const px0 = dx < 0 ? x - w2 / 2 + 0.08 : x + 0.08, px1 = dx < 0 ? x - 0.08 : x + w2 / 2 - 0.08;
+        const py0 = dy ? y0 + h2 / 2 + 0.07 : y0 + 0.06, py1 = dy ? y1 - 0.06 : y0 + h2 / 2 - 0.07;
+        b.add(box(px0, px1, py0, py1, zf - 0.12, zf - 0.09), glassM);
+      }
+      // sill
+      b.add(box(x - w2 / 2 - 0.2, x + w2 / 2 + 0.2, y0 - 0.22, y0 - 0.12, zf - 0.22, zf + 0.1), sillM);
     }
   }
-
   b.build(root);
 
   // shopfront rows facing each other across the street: varied widths, heights and facades

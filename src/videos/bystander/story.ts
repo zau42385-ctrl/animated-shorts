@@ -206,8 +206,8 @@ const C7 = (f: number) => dolly([52, D0 + 2.8, 58.0], [44.6, D0 + 0.4, 61.4], pu
 const C8 = (f: number) => dolly([43.0, D0 + 0.78, 59.6], [44.2, D0 + 0.45, 61.2], pushK(f, 1130, 0.0012), { fov: 34 });
 const C9 = (f: number) => dolly([44.4, D0 + 1.6, 58.6], [46.4, D0 + 1.1, 62.6], pushK(f, 1190, 0.0012), { fov: 38, roll: -0.02 });
 const C10 = (f: number) => dolly([43.6, D0 + 1.5, 59.4], [47.0, D0 + 1.15, 62.9], pushK(f, 1280, 0.0012), { fov: 34, roll: -0.025 });
-const C11 = (f: number) => dolly([46.4, D0 + 1.55, 60.2], [48.4, D0 + 1.55, 63.3], pushK(f, 1377, 0.0012), { fov: 32, roll: 0.02 });
-const C12 = (f: number) => dolly([46.9, D0 + 1.5, 60.6], [48.3, D0 + 1.6, 63.2], pushK(f, 1476, 0.0012), { fov: 30 });
+const C11 = (f: number) => dolly([44.4, D0 + 1.85, 59.2], [47.4, D0 + 1.30, 63.0], pushK(f, 1377, 0.0011), { fov: 42, roll: 0.02 });
+const C12 = (f: number) => dolly([46.2, D0 + 1.6, 60.0], [48.3, D0 + 1.6, 63.2], pushK(f, 1476, 0.0012), { fov: 36 });
 const C13 = (f: number) => dolly([42, D0 + 2.4, 66.0], [47, D0 + 1.4, 61.6], pushK(f, 1506, 0.0011), { fov: 40 });
 const C14 = (f: number) => dolly([45.0, D0 + 1.3, 59.4], [46.6, D0 + 1.15, 63.2], pushK(f, 1730, 0.001), { fov: 30 });
 const C15 = (f: number) => dolly([36, D0 + 2.2, 58.4], [48, D0 + 1.0, 62.4], pushK(f, 1800, 0.0012), { fov: 44 });

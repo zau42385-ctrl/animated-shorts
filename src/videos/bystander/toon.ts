@@ -440,9 +440,9 @@ export type Arms = [P2[], P2[]];
 export type Prop = null | "icecream" | "shako" | ["hammer", number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
-  adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
-  stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.92 },
-  kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
+  adult: { a: 118, torso: 1.24, legs: 1.5, tw: 0.92 },
+  stout: { a: 118, torso: 1.28, legs: 1.42, tw: 1.06 },
+  kid: { a: 112, torso: 0.95, legs: 1.08, tw: 0.8 },
 };
 
 export type FrontOpts = {
