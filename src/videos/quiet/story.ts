@@ -12,6 +12,28 @@ export const COUNT = 74;
 export const PARK: V3 = [70, D0, -75]; // swing pivot base (x, ground y, z)
 export type V3 = [number, number, number];
 
+/** the protagonist's (x, z) in a scene at frame f — one source of truth for the cast and for tracking cameras */
+export const heroAt = (scene: number, f: number): [number, number] => {
+  const t = f / 30, u = t - (scene - 1) * 22.5;
+  const sm = (x: number) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
+  switch (scene) {
+    case 1: return [38 + Math.min(u * 0.55, 9), 61.6];
+    case 2: return [46 + Math.min(1, u / 9) * 10, 61.8];
+    case 3: { const k = sm((u - 9) / 2.5), s2 = sm((u - 17) / 2.5); return [32.3 - k * 0.6 + s2 * 1.6, 66.4]; }
+    case 4: { const k = sm((u - 6) / 2.5); return [43.4 - k * 1.0, 61.0 + k * 0.3]; }
+    case 5: { const g = sm((u - 14) / 6); return [68.4 - g * 1.4 + Math.max(0, u - 18) * 0.5, 61.2]; }
+    case 7: return [74.0, 57.4];
+    case 8: { const g = sm((u - 6) / 8); return [74.0 + g * 12, 57.6 - g * 0.2]; }
+    default: return [74.0, 57.4];
+  }
+};
+
+/** a camera that rides with the protagonist at a fixed offset, so distance and angle hold all the way */
+export const trackCam = (scene: number, off: V3, fov: number, roll = 0) => (f: number): Shot => {
+  const [hx, hz] = heroAt(scene, f);
+  return { pos: [hx + off[0], D0 + off[1], hz + off[2]], look: [hx, D0 + 1.2, hz], fov, roll };
+};
+
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 4;
@@ -221,45 +243,45 @@ const S15c = (f: number): Shot => {
 
 // ---- THE QUIET ONES: eight scenes of 675 frames on the same night street. Framings: wide, close, very close,
 // high, low, over-shoulder, from behind - no framing repeats inside a scene.
-const Q1 = (f: number) => dolly([26, D0 + 3.6, 58.4], [44, D0 + 1.0, 61.6], pushK(f, 0, 0.0011), { fov: 50, roll: 0.0 }); // scene 1: wide high
-const Q2 = (f: number) => dolly([36, D0 + 1.6, 57.0], [44, D0 + 1.2, 61.4], pushK(f, 160, 0.0013), { fov: 38, roll: -0.02 }); // scene 1: track side
-const Q3 = (f: number) => dolly([43.2, D0 + 0.9, 59.2], [44.2, D0 + 1.0, 61.2], pushK(f, 320, 0.0011), { fov: 30, roll: 0.015 }); // scene 1: close hands
-const Q4 = (f: number) => dolly([43.6, D0 + 1.7, 60.0], [44.3, D0 + 1.75, 61.3], pushK(f, 470, 0.0009), { fov: 24, roll: 0.0 }); // scene 1: very close face
-const Q5 = (f: number) => dolly([56, D0 + 1.9, 64.6], [44, D0 + 1.2, 61.4], pushK(f, 580, 0.0012), { fov: 44, roll: 0.02 }); // scene 1: wide behind
-const Q6 = (f: number) => dolly([58.6, D0 + 1.5, 59.4], [56.0, D0 + 1.4, 62.4], pushK(f, 675, 0.0012), { fov: 34, roll: -0.03 }); // scene 2: over shoulder fight
-const Q7 = (f: number) => dolly([55.4, D0 + 1.3, 59.0], [57.2, D0 + 1.6, 62.2], pushK(f, 830, 0.001), { fov: 28, roll: 0.02 }); // scene 2: phones close
-const Q8 = (f: number) => dolly([50.0, D0 + 1.5, 57.6], [55.6, D0 + 1.2, 61.8], pushK(f, 1000, 0.0013), { fov: 38, roll: 0.0 }); // scene 2: he walks in
-const Q9 = (f: number) => dolly([55.2, D0 + 0.6, 58.4], [56.0, D0 + 1.2, 62.0], pushK(f, 1170, 0.0011), { fov: 42, roll: -0.02 }); // scene 2: low wide stand
-const Q10 = (f: number) => dolly([55.0, D0 + 1.6, 59.6], [56.2, D0 + 1.5, 62.2], pushK(f, 1280, 0.0009), { fov: 26, roll: 0.02 }); // scene 2: faces close
-const Q11 = (f: number) => dolly([33.0, D0 + 1.9, 60.4], [30.0, D0 + 0.9, 66.2], pushK(f, 1350, 0.0011), { fov: 40, roll: 0.0 }); // scene 3: fountain wide
-const Q12 = (f: number) => dolly([30.0, D0 + 1.9, 64.6], [30.0, D0 + 0.3, 66.4], pushK(f, 1520, 0.001), { fov: 30, roll: 0.0 }); // scene 3: coin top down
-const Q13 = (f: number) => dolly([30.6, D0 + 0.8, 65.0], [30.0, D0 + 0.4, 66.3], pushK(f, 1680, 0.001), { fov: 26, roll: -0.02 }); // scene 3: hands close
-const Q14 = (f: number) => dolly([31.6, D0 + 1.4, 65.2], [30.0, D0 + 1.0, 66.4], pushK(f, 1830, 0.001), { fov: 30, roll: 0.015 }); // scene 3: over shoulder give
-const Q15 = (f: number) => dolly([34.0, D0 + 2.2, 63.4], [30.4, D0 + 0.9, 66.0], pushK(f, 1950, 0.0012), { fov: 42, roll: -0.02 }); // scene 3: she runs wide
-const Q16 = (f: number) => dolly([42.2, D0 + 0.8, 58.8], [41.6, D0 + 0.5, 61.4], pushK(f, 2025, 0.001), { fov: 28, roll: 0.0 }); // scene 4: bag splits close
-const Q17 = (f: number) => dolly([40.4, D0 + 0.35, 60.2], [43.4, D0 + 0.25, 61.6], pushK(f, 2170, 0.0011), { fov: 34, roll: 0.02 }); // scene 4: oranges ground
-const Q18 = (f: number) => dolly([43.4, D0 + 1.3, 58.4], [42.2, D0 + 0.6, 61.4], pushK(f, 2330, 0.0011), { fov: 32, roll: -0.02 }); // scene 4: he kneels
-const Q19 = (f: number) => dolly([37.0, D0 + 2.0, 57.2], [43.0, D0 + 1.0, 61.6], pushK(f, 2500, 0.001), { fov: 44, roll: 0.0 }); // scene 4: people pass wide
-const Q20 = (f: number) => dolly([42.6, D0 + 0.9, 59.6], [42.2, D0 + 0.6, 61.4], pushK(f, 2620, 0.0009), { fov: 26, roll: 0.015 }); // scene 4: last orange close
-const Q21 = (f: number) => dolly([64.0, D0 + 4.4, 56.6], [68.0, D0 + 1.0, 62.0], pushK(f, 2700, 0.0011), { fov: 50, roll: 0.0 }); // scene 5: rain wide high
-const Q22 = (f: number) => dolly([68.4, D0 + 1.6, 58.6], [69.6, D0 + 1.0, 62.4], pushK(f, 2860, 0.0011), { fov: 34, roll: -0.02 }); // scene 5: woman child med
-const Q23 = (f: number) => dolly([67.6, D0 + 1.7, 59.4], [68.6, D0 + 1.5, 62.2], pushK(f, 3030, 0.001), { fov: 28, roll: 0.02 }); // scene 5: jacket off close
-const Q24 = (f: number) => dolly([68.2, D0 + 1.4, 58.8], [69.8, D0 + 1.1, 62.6], pushK(f, 3180, 0.001), { fov: 32, roll: 0.0 }); // scene 5: covers them over shoulder
-const Q25 = (f: number) => dolly([73.0, D0 + 1.8, 58.0], [68.0, D0 + 1.2, 62.2], pushK(f, 3300, 0.0012), { fov: 42, roll: -0.02 }); // scene 5: walks on wide
-const Q26 = (f: number) => dolly([70.0, D0 + 2.2, 55.6], [74.0, D0 + 0.9, 57.6], pushK(f, 3375, 0.001), { fov: 40, roll: 0.0 }); // scene 6: bench wide
-const Q27 = (f: number) => dolly([73.2, D0 + 1.4, 56.2], [74.0, D0 + 1.0, 57.6], pushK(f, 3540, 0.0009), { fov: 26, roll: 0.02 }); // scene 6: he eats close
-const Q28 = (f: number) => dolly([78.0, D0 + 4.0, 58.4], [74.0, D0 + 0.9, 57.8], pushK(f, 3700, 0.001), { fov: 48, roll: -0.02 }); // scene 6: empty street high
-const Q29 = (f: number) => dolly([70.4, D0 + 1.42, 56.6], [74.0, D0 + 1.3, 57.5], pushK(f, 3860, 0.0006), { fov: 26, roll: 0.0 }); // scene 6: tired face very close
-const Q30 = (f: number) => dolly([81.5, D0 + 1.95, 62.2], [76.2, D0 + 1.1, 58.6], pushK(f, 4050, 0.0009), { fov: 40, roll: 0.0 }); // scene 7: she runs toward
-const Q31 = (f: number) => dolly([78.6, D0 + 1.35, 59.9], [74.9, D0 + 1.0, 58.1], pushK(f, 4200, 0.0008), { fov: 34, roll: -0.01 }); // scene 7: she stops med
-const Q32 = (f: number) => dolly([76.9, D0 + 1.1, 60.2], [75.0, D0 + 0.98, 58.5], pushK(f, 4350, 0.0007), { fov: 36, roll: 0.01 }); // scene 7: coin in hand close
-const Q33 = (f: number) => dolly([78.8, D0 + 1.9, 62.9], [74.6, D0 + 1.05, 57.8], pushK(f, 4480, 0.0009), { fov: 42, roll: 0.0 }); // scene 7: she runs off wide
-const Q34 = (f: number) => dolly([76.7, D0 + 1.32, 60.2], [74.1, D0 + 1.1, 57.6], pushK(f, 4600, 0.0007), { fov: 26, roll: 0.0 }); // scene 7: his hand very close
-const Q35 = (f: number) => dolly([78.0, D0 + 1.9, 57.4], [74.0, D0 + 1.1, 57.8], pushK(f, 4725, 0.0011), { fov: 40, roll: 0.0 }); // scene 8: he stands wide
-const Q36 = (f: number) => dolly([82.4, D0 + 1.3, 60.0], [84.2, D0 + 0.5, 57.2], pushK(f, 4880, 0.001), { fov: 34, roll: -0.02 }); // scene 8: sleeping man med
-const Q37 = (f: number) => dolly([83.0, D0 + 0.8, 56.6], [84.9, D0 + 0.3, 57.05], pushK(f, 5030, 0.0007), { fov: 28, roll: 0.012 }); // scene 8: cup close
-const Q38 = (f: number) => dolly([88.0, D0 + 1.8, 58.0], [86.0, D0 + 1.0, 61.4], pushK(f, 5170, 0.0012), { fov: 42, roll: 0.0 }); // scene 8: walks into crowd wide
-const Q39 = (f: number) => dolly([90.0, D0 + 5.0, 56.0], [84.0, D0 + 0.9, 60.4], pushK(f, 5300, 0.0014), { fov: 52, roll: -0.02 }); // scene 8: pull out high
+const Q1 = trackCam(1, [-2.9, 1.45, -0.78], 48, 0);
+const Q2 = (f: number) => dolly([37.1, 7.45, 60.47], [42.4, 7.2, 61.6], pushK(f, 160, 0.0013), { fov: 40, roll: -0.02 });
+const Q3 = (f: number) => dolly([39.82, 7.45, 61.2], [45.24, 7.2, 61.6], pushK(f, 320, 0.0011), { fov: 30, roll: 0.015 });
+const Q4 = (f: number) => dolly([40.77, 7.45, 58.44], [47.0, 7.2, 61.6], pushK(f, 470, 0.0009), { fov: 22, roll: 0.0 });
+const Q5 = (f: number) => dolly([55.83, 7.89, 64.55], [47.0, 7.2, 61.6], pushK(f, 580, 0.0012), { fov: 44, roll: 0.02 });
+const Q6 = (f: number) => dolly([58.57, 7.5, 59.44], [48.87, 7.2, 61.8], pushK(f, 675, 0.0012), { fov: 34, roll: -0.03 });
+const Q7 = (f: number) => dolly([59.76, 7.45, 62.21], [54.89, 7.2, 61.8], pushK(f, 830, 0.001), { fov: 40, roll: 0.02 });
+const Q8 = (f: number) => dolly([53.71, 7.45, 60.2], [56.0, 7.2, 61.8], pushK(f, 1000, 0.0013), { fov: 40, roll: 0.0 });
+const Q9 = (f: number) => dolly([55.81, 7.45, 58.91], [56.0, 7.2, 61.8], pushK(f, 1170, 0.0011), { fov: 40, roll: -0.02 });
+const Q10 = (f: number) => dolly([56.33, 7.45, 56.84], [56.0, 7.2, 61.8], pushK(f, 1280, 0.0009), { fov: 22, roll: 0.02 });
+const Q11 = (f: number) => dolly([32.97, 7.89, 60.46], [32.3, 7.2, 66.4], pushK(f, 1350, 0.0011), { fov: 40, roll: 0.0 });
+const Q12 = (f: number) => dolly([27.56, 7.45, 62.73], [32.3, 7.2, 66.4], pushK(f, 1520, 0.001), { fov: 32, roll: 0.0 });
+const Q13 = (f: number) => dolly([27.96, 7.45, 61.71], [31.7, 7.2, 66.4], pushK(f, 1680, 0.001), { fov: 24, roll: -0.02 });
+const Q14 = (f: number) => dolly([26.63, 7.45, 64.32], [32.26, 7.2, 66.4], pushK(f, 1830, 0.001), { fov: 32, roll: 0.015 });
+const Q15 = (f: number) => dolly([33.96, 8.18, 63.43], [33.3, 7.2, 66.4], pushK(f, 1950, 0.0012), { fov: 42, roll: -0.02 });
+const Q16 = (f: number) => dolly([41.46, 7.45, 57.5], [43.4, 7.2, 61.0], pushK(f, 2025, 0.001), { fov: 32, roll: 0.0 });
+const Q17 = (f: number) => dolly([38.76, 7.45, 60.99], [42.75, 7.2, 61.19], pushK(f, 2170, 0.0011), { fov: 40, roll: 0.02 });
+const Q18 = (f: number) => dolly([43.7, 7.45, 57.52], [42.4, 7.2, 61.3], pushK(f, 2330, 0.0011), { fov: 32, roll: -0.02 });
+const Q19 = (f: number) => dolly([40.17, 7.45, 59.61], [42.4, 7.2, 61.3], pushK(f, 2500, 0.001), { fov: 40, roll: 0.0 });
+const Q20 = (f: number) => dolly([42.86, 7.45, 57.33], [42.4, 7.2, 61.3], pushK(f, 2620, 0.0009), { fov: 32, roll: 0.015 });
+const Q21 = (f: number) => dolly([66.85, 7.45, 59.05], [68.4, 7.2, 61.2], pushK(f, 2700, 0.0011), { fov: 50, roll: 0.0 });
+const Q22 = (f: number) => dolly([68.89, 7.45, 58.23], [68.4, 7.2, 61.2], pushK(f, 2860, 0.0011), { fov: 40, roll: -0.02 });
+const Q23 = (f: number) => dolly([63.28, 7.45, 59.43], [68.4, 7.2, 61.2], pushK(f, 3030, 0.001), { fov: 30, roll: 0.02 });
+const Q24 = (f: number) => dolly([71.11, 7.45, 57.39], [67.36, 7.2, 61.2], pushK(f, 3180, 0.001), { fov: 40, roll: 0.0 });
+const Q25 = (f: number) => dolly([72.93, 7.79, 58.06], [68.63, 7.2, 61.2], pushK(f, 3300, 0.0012), { fov: 42, roll: -0.02 });
+const Q26 = (f: number) => dolly([71.03, 7.45, 57.81], [74.0, 7.2, 57.4], pushK(f, 3375, 0.001), { fov: 40, roll: 0.0 });
+const Q27 = (f: number) => dolly([68.65, 7.45, 58.36], [74.0, 7.2, 57.4], pushK(f, 3540, 0.0009), { fov: 22, roll: 0.02 });
+const Q28 = (f: number) => dolly([75.89, 7.45, 59.17], [74.0, 7.2, 57.4], pushK(f, 3700, 0.001), { fov: 50, roll: -0.02 });
+const Q29 = (f: number) => dolly([68.61, 7.45, 58.26], [74.0, 7.2, 57.4], pushK(f, 3860, 0.0006), { fov: 22, roll: 0.0 });
+const Q30 = (f: number) => dolly([81.45, 7.94, 62.17], [74.0, 7.2, 57.4], pushK(f, 4050, 0.0009), { fov: 40, roll: 0.0 });
+const Q31 = (f: number) => dolly([76.61, 7.45, 64.53], [74.0, 7.2, 57.4], pushK(f, 4200, 0.0008), { fov: 50, roll: -0.01 });
+const Q32 = (f: number) => dolly([77.47, 7.45, 64.23], [74.0, 7.2, 57.4], pushK(f, 4350, 0.0007), { fov: 40, roll: 0.01 });
+const Q33 = (f: number) => dolly([78.76, 7.89, 62.85], [74.0, 7.2, 57.4], pushK(f, 4480, 0.0009), { fov: 42, roll: 0.0 });
+const Q34 = (f: number) => dolly([78.16, 7.45, 61.72], [74.0, 7.2, 57.4], pushK(f, 4600, 0.0007), { fov: 24, roll: 0.0 });
+const Q35 = (f: number) => dolly([76.2, D0 + 1.45, 59.3], [74.0, D0 + 1.2, 57.6], pushK(f, 4725, 0.0004), { fov: 44, roll: 0.0 });
+const Q36 = (f: number) => dolly([81.0, D0 + 1.45, 60.0], [84.2, D0 + 0.5, 57.2], pushK(f, 4880, 0.0007), { fov: 48, roll: -0.02 });
+const Q37 = trackCam(8, [2.98, 1.45, 0.37], 32, 0);
+const Q38 = trackCam(8, [2.86, 1.45, 0.92], 40, -0.02);
+const Q39 = (f: number) => dolly([88.8, 7.45, 57.46], [86.0, 7.2, 57.4], pushK(f, 5300, 0.0014), { fov: 40, roll: -0.02 });
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: Q1 }],
   2: [{ f: 160, s: Q2 }],

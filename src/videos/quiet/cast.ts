@@ -10,7 +10,7 @@ import {
 } from "./toon";
 import {
   FPS, D0, FILES, ROW_GAP, COUNT, PARK, SHOTS, SNAP, DROP0, DROP1, DROP_H, V3, front, marchPhase, stomp, deckY, dropW, dropU, shapeZ,
-  smooth, clamp01, BridgeState,
+  smooth, clamp01, BridgeState, heroAt,
 } from "./story";
 import { LIGHTS } from "./lights";
 import { STREET } from "./street";
@@ -640,7 +640,7 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
   switch (scene) {
     case 1: {
       busy(cam, t, out, 22, 26, 58, true, 700);
-      const hx = 38 + Math.min(u * 0.55, 9);   // he walks slowly up the street
+      const [hx] = heroAt(1, t * FPS);   // he walks slowly up the street
       P_(cam, out, 900, HERO, hx, STREET.zc - 0.4, { mode: "stroll", phase: q((u * 0.85) % 1, 24), expr: "neutral", blink: lidAt(t, 900), look: 0 });
       break;
     }
@@ -654,7 +654,7 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
         P_(cam, out, 910 + i, MODERN[i % MODERN.length], x, z, { mode: "stand", expr: "shock", look: q(-Math.cos(a), 12), blink: lidAt(t, 910 + i), wave: q(0.9, 40) }, 1);
       }
       const walk = Math.min(1, u / 9);
-      const hx = 46 + walk * 10;
+      const [hx] = heroAt(2, t * FPS);
       const inPlace = u > 9 && u < 15;
       P_(cam, out, 900, HERO, hx, STREET.zc - 0.2, inPlace
         ? { mode: "stand", expr: "neutral", blink: lidAt(t, 900), tilt: q(0.01 * Math.sin(t * 1.1), 20) }
@@ -663,10 +663,12 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
     }
     case 3: {
       // a small girl at the fountain, a coin in the water, he rolls his sleeve and gets it
-      P_(cam, out, 903, KIDG, 29.3, 65.6, { mode: "sit", expr: u < 12 ? "pained" : "relief", blink: lidAt(t, 903), tilt: q(0.02 * Math.sin(t * 2.2), 20) }, 0.78);
+      // both stand clear of the 2 m basin: the girl on the rim at the near-left, he beside it (they used to be
+      // placed inside the fountain itself, which put the lens inside the stone ring)
+      P_(cam, out, 903, KIDG, 28.0, 66.5, { mode: "sit", expr: u < 12 ? "pained" : "relief", blink: lidAt(t, 903), tilt: q(0.02 * Math.sin(t * 2.2), 20) }, 0.78);
       const kneel = smooth((u - 9) / 2.5);
       const stand = smooth((u - 17) / 2.5);
-      P_(cam, out, 900, HERO, 31.4 - kneel * 0.9 + stand * 1.6, 65.4 + kneel * 0.2,
+      P_(cam, out, 900, HERO, heroAt(3, t * FPS)[0], 66.4,
         kneel > 0.5 && stand < 0.5
           ? { mode: "sit", expr: "neutral", facing: -1, blink: lidAt(t, 900), tilt: q(0.015 * Math.sin(t * 1.4), 20) }
           : { mode: "stroll", phase: q((u * 0.7) % 1, 24), expr: "neutral", blink: lidAt(t, 900) });
@@ -677,7 +679,7 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
       // the old man's bag splits and the oranges go everywhere
       P_(cam, out, 904, OLD, 41.4, 61.6, { mode: "stand", expr: "pained", facing: 1, blink: lidAt(t, 904), tilt: q(0.03 * Math.sin(t * 1.3), 20) }, 1);
       const kneel = smooth((u - 6) / 2.5);
-      P_(cam, out, 900, HERO, 43.4 - kneel * 1.0, 61.0 + kneel * 0.3,
+      P_(cam, out, 900, HERO, heroAt(4, t * FPS)[0], heroAt(4, t * FPS)[1],
         kneel > 0.5 ? { mode: "sit", expr: "neutral", facing: -1, blink: lidAt(t, 900), tilt: q(0.02 * Math.sin(t * 1.2), 20) }
                     : { mode: "stroll", phase: q((u * 0.8) % 1, 24), expr: "neutral", blink: lidAt(t, 900) });
       busy(cam, t, out, 12, 30, 58, false, 760);
@@ -688,7 +690,7 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
       P_(cam, out, 905, MUM, 69.8, 62.2, { mode: "stand", expr: "nervous", blink: lidAt(t, 905), tilt: q(0.02 * Math.sin(t * 1.5), 20) }, 1);
       P_(cam, out, 906, KIDG, 69.2, 62.6, { mode: "stand", expr: "nervous", blink: lidAt(t, 906), tilt: q(0.02 * Math.sin(t * 1.9), 20) }, 0.74);
       const go = smooth((u - 14) / 6);
-      P_(cam, out, 900, HERO, 68.4 - go * 1.4 + Math.max(0, u - 18) * 0.5, 61.2,
+      P_(cam, out, 900, HERO, heroAt(5, t * FPS)[0], 61.2,
         u < 8 ? { mode: "stroll", phase: q((u * 0.8) % 1, 24), expr: "neutral", blink: lidAt(t, 900) }
               : { mode: "stand", expr: "neutral", facing: 1, blink: lidAt(t, 900), tilt: q(0.02 * Math.sin(t * 1.1), 20) });
       busy(cam, t, out, 8, 58, 82, false, 780);
@@ -711,7 +713,7 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
     default: {
       // scene 8: he gets up, walks to a man asleep by the wall, drops the coin in his cup and goes
       const getUp = smooth((u - 2) / 3), walkOn = smooth((u - 6) / 8);
-      P_(cam, out, 900, HERO, 74.0 + walkOn * 12, 57.6 - walkOn * 0.2,
+      P_(cam, out, 900, HERO, heroAt(8, t * FPS)[0], heroAt(8, t * FPS)[1],
         u < 4 ? { mode: "sit", expr: "neutral", blink: lidAt(t, 900) }
               : { mode: "stroll", phase: q((u * 0.9) % 1, 24), expr: "neutral", blink: lidAt(t, 900) });
       out.places.push({ ...person(cam, { i: 907, o: SLEEP, okey: "q907" }, 84.2, D0 + 0.4, 57.2,

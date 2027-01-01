@@ -1,0 +1,41 @@
+shot  1  OK
+shot  2  OK
+shot  3  OK
+shot  4  OK
+shot  5  OK
+shot  6  OK
+shot  7  OK
+shot  8  OK
+shot  9  OK
+shot 10  OK
+shot 11  OK
+shot 12  OK
+shot 13  OK
+shot 14  OK
+shot 15  OK
+shot 16  OK
+shot 17  OK
+shot 18  OK
+shot 19  OK
+shot 20  OK
+shot 21  OK
+shot 22  OK
+shot 23  OK
+shot 24  OK
+shot 25  OK
+shot 26  OK
+shot 27  OK
+shot 28  OK
+shot 29  OK
+shot 30  OK
+shot 31  OK
+shot 32  OK
+shot 33  OK
+shot 34  OK
+shot 35  FAIL  score 2.0
+shot 36  FAIL  score 10.0
+shot 37  OK
+shot 38  OK
+shot 39  OK
+
+37/39 shots pass
