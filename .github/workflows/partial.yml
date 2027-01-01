@@ -42,7 +42,6 @@ jobs:
               a, b = (int(x) for x in part.strip().split("-"))
               out.append({"i": i, "a": a, "b": b, "n": b - a + 1})
           print("ranges=" + json.dumps(out))
-          print(json.dumps(out))
           PY
 
   seg:
