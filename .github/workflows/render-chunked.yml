@@ -200,9 +200,9 @@ jobs:
           done
           if [ -n "$MIX" ]; then
             ffmpeg -y -i out.mp4 -i "$MIX" \
-              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest out/final.mp4
+              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest final.mp4
             echo "muxed with $MIX"
-            mv out/final.mp4 out.mp4
+            mv final.mp4 out.mp4
           else
             echo "::notice::no mix committed - shipping a silent video"
           fi
