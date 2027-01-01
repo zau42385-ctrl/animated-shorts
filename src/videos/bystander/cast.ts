@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, swingKid, soldier, townsfolk, OFFICER, KID, PARENT, fxNote, fxBurst, fxSplash, fxStars, fxCreak, fxRing, fxBlob, fxShadow, fxContact, fxPlank, fxDrum,
-  Outfit, Expr, FrontOpts, SideOpts,
+  Outfit, Expr, FrontOpts, SideOpts, Build,
 } from "./toon";
 import {
   FPS, D0, FILES, ROW_GAP, COUNT, PARK, SHOTS, SNAP, DROP0, DROP1, DROP_H, V3, front, marchPhase, stomp, deckY, dropW, dropU, shapeZ,
@@ -495,24 +495,34 @@ export const streetCast = (cam: CamInfo, t: number, out: Stage, k: { fallen: boo
   const CX = FX + 4.2, CZ = zc + 1.2;                    // the man in the blue jacket she points at
   const kneel = k.point, call = k.call;
 
-  // the crowd: 64 people packed along both pavements and the road edges, nobody smiling
+  // the crowd: a dense loose ring around the man (people gather), plus a few still walking past on the pavements
   const QUIET: Expr[] = ["neutral", "nervous", "shock", "neutral", "dazed"];
-  for (let i = 0; i < 64; i++) {
-    const side = i % 2 ? 1 : -1;
-    const row = i % 4;                                   // 0-1 pavement, 2-3 road edge
-    const stroll = i % 7 === 3 || i % 7 === 5;
-    const x = STREET.x0 + 4 + ((i * 2.15) % (STREET.x1 - STREET.x0 - 10));
-    const z = zc + side * (row < 2 ? half + 0.45 + (row % 2) * 0.55 : half - 0.35 - (row - 2) * 0.45);
+  const BUILDS: Build[] = ["adult", "stout", "adult", "kid", "adult", "stout", "adult", "kid"];
+  const SIZES = [0.93, 1.0, 1.07, 0.87, 1.12, 0.96];
+  for (let i = 0; i < 66; i++) {
     const o = MODERN[i % MODERN.length];
     const who: Who = { i: i + 300, o, okey: `m${i % MODERN.length}` };
-    // they keep looking at the man, then at each other: head turns, no walking away
-    const look = q(Math.sin(t * 0.55 + i * 1.7) * 0.7, 12);
+    const look = q(Math.sin(t * 0.55 + i * 1.7) * 0.75, 12);
     const expr = QUIET[i % QUIET.length];
+    let x: number, z: number, stroll = false, sc = SIZES[i % SIZES.length];
+    if (i < 46) {
+      // ring around the fallen man: three arcs at different radii, slightly jittered so it never looks like a grid
+      const a = (i / 46) * Math.PI * 2 + 0.4;
+      const rr = 2.5 + (i % 3) * 1.35 + ((i * 7) % 5) * 0.26;
+      x = FX + Math.cos(a) * rr * 1.45;
+      z = FZ + Math.sin(a) * rr * 0.95;
+    } else {
+      // the rest: passers-by still on both pavements
+      stroll = i % 2 === 0;
+      x = STREET.x0 + 6 + ((i * 2.9) % (STREET.x1 - STREET.x0 - 12));
+      z = zc + (i % 2 ? 1 : -1) * (half + 0.5 + (i % 3) * 0.45);
+    }
     const fo: FrontOpts = stroll
       ? { mode: "stroll", phase: (t * 1.35 + i * 0.31) % 1, expr, blink: lidAt(t, i + 7), look }
-      : { mode: "stand", expr, look, blink: lidAt(t, i + 11), tilt: Math.sin(t * 0.5 + i) * 0.02 };
-    out.places.push(person(cam, who, x, D0, z, { side: false, mirror: false }, fo, {}));
-    blob(out, x, D0, z);
+      : { mode: "stand", expr, look, blink: lidAt(t, i + 11), tilt: Math.sin(t * 0.5 + i) * 0.02, headTilt: Math.sin(i) * 0.04 };
+    const built = { ...o, build: BUILDS[i % BUILDS.length] };
+    out.places.push(person(cam, { ...who, o: built }, x, D0, z, { side: false, mirror: false }, fo, {}, sc));
+    blob(out, x, D0, z, sc);
   }
 
   // the man on the ground, in the middle of the road

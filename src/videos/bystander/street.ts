@@ -37,6 +37,55 @@ export const buildStreet = (root: THREE.Object3D) => {
     b.add(box(x - 0.06, x + 0.06, y + 5.5, y + 5.62, z, z + 1.5), poleM);
     b.add(box(x - 0.28, x + 0.28, y + 5.34, y + 5.5, z + 1.3, z + 1.7), headM);
   }
+
+  // ---- parked cars, street furniture and warm shop light (the street has to feel lived in) ----
+  const carCols = ["#7d1f24", "#20405e", "#2d2f33", "#8a8f96", "#4a3b2a", "#1e4a3a"];
+  const glass = lam("glass", () => ({ color: "#0e1420" }));
+  const tyre = lam("tyre", () => ({ color: "#0d0f12" }));
+  const chrome = lam("chrome", () => ({ color: "#8d949c" }));
+  let ci = 0;
+  for (let x = x0 + 9; x < x1 - 8; x += 13.5) {
+    for (const s2 of [-1, 1]) {
+      if ((ci + (s2 > 0 ? 1 : 0)) % 3 === 2) continue;      // leave gaps so the kerb is not a solid wall
+      const cz = zc + s2 * (half + 0.75), L = 4.3, W = 1.8, yb = y + 0.34;
+      const body = lam("car" + (ci % carCols.length), () => ({ color: carCols[ci % carCols.length] }));
+      b.add(box(x, x + L, yb, yb + 0.62, cz - W / 2, cz + W / 2), body);
+      b.add(box(x + 0.9, x + L - 1.0, yb + 0.62, yb + 1.22, cz - W / 2 + 0.12, cz + W / 2 - 0.12), glass);
+      b.add(box(x + 0.75, x + L - 0.85, yb + 1.18, yb + 1.30, cz - W / 2 + 0.1, cz + W / 2 - 0.1), body);
+      for (const wx of [x + 0.85, x + L - 0.95]) for (const wz of [cz - W / 2 - 0.03, cz + W / 2 + 0.03]) {
+        const g2 = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12); g2.rotateX(Math.PI / 2); g2.translate(wx, y + 0.33, wz);
+        b.add(g2, tyre);
+      }
+      b.add(box(x + L - 0.06, x + L - 0.02, yb + 0.28, yb + 0.46, cz - 0.5, cz + 0.5), chrome);
+      ci++;
+    }
+  }
+  // bins, bollards, a hydrant
+  const binM = lam("bin", () => ({ color: "#2b4a3a" }));
+  const hyd = lam("hydrant", () => ({ color: "#a4232a" }));
+  for (let x = x0 + 12; x < x1; x += 21) {
+    const cz = zc - half - 1.4;
+    const g3 = new THREE.CylinderGeometry(0.36, 0.32, 1.05, 10); g3.translate(x, y + 0.52, cz);
+    b.add(g3, binM);
+    b.add(box(x - 0.2, x + 0.2, y + 1.05, y + 1.12, cz - 0.2, cz + 0.2), binM);
+  }
+  for (let x = x0 + 15; x < x1; x += 6) b.add(box(x - 0.08, x + 0.08, y, y + 0.85, zc - half - 0.35, zc - half - 0.19), chrome);
+  for (const hx of [x0 + 31, x0 + 58]) {
+    const g4 = new THREE.CylinderGeometry(0.14, 0.16, 0.75, 8); g4.translate(hx, y + 0.37, zc + half + 0.9);
+    b.add(g4, hyd);
+  }
+  // warm shop windows on the ground floor of both rows: the only warm source, for contrast against the cold night
+  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, 0.62), fog: true });
+  for (const side of [-1, 1]) {
+    const zc2 = zc + side * (half + walk + 0.06);
+    for (let x = x0 + 5; x < x1 - 6; x += 11) {
+      const w2 = 3.2 + ((x | 0) % 3) * 0.6;
+      const q = new THREE.PlaneGeometry(w2, 1.9); q.translate(x, D0 + 1.55, zc2);
+      if (side > 0) q.rotateY(Math.PI);
+      b.add(q, glow);
+    }
+  }
+
   b.build(root);
 
   // shopfront rows facing each other across the street: varied widths, heights and facades

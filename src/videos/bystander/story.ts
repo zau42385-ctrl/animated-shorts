@@ -194,8 +194,8 @@ const S15c = (f: number): Shot => {
 };
 
 // ---- Bystander Effect: one night street, cameras along the road (all framings face the fallen man at x 44, z 61.4) ----
-const C1 = (f: number) => dolly([26, D0 + 2.6, 57.6], [46, D0 + 1.2, 62.6], pushK(f, 0, 0.0016), { fov: 44 });
-const C2 = (f: number) => dolly([40, D0 + 3.4, 59.4], [44.6, D0 + 0.5, 61.4], pushK(f, 110, 0.0018), { fov: 40 });
+const C1 = (f: number) => dolly([24, D0 + 3.1, 56.8], [44.6, D0 + 1.1, 62.2], pushK(f, 0, 0.0014), { fov: 48 });
+const C2 = (f: number) => dolly([34.5, D0 + 8.6, 55.2], [45.0, D0 + 0.7, 62.0], pushK(f, 110, 0.0012), { fov: 52 });
 const C3 = (f: number) => dolly([43, D0 + 1.55, 58.2], [48, D0 + 1.7, 62.4], pushK(f, 240, 0.0014), { fov: 36, roll: -0.03 });
 const C4 = (f: number) => dolly([46.5, D0 + 1.6, 59.0], [47.2, D0 + 1.72, 62.0], pushK(f, 420, 0.0012), { fov: 30 });
 const C5 = (f: number) => dolly([38, D0 + 2.2, 65.6], [50, D0 + 1.5, 62.0], pushK(f, 600, 0.0014), { fov: 42, roll: 0.03 });
