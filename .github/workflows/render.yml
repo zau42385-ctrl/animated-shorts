@@ -73,6 +73,7 @@ jobs:
             --scale=${{ github.event.inputs.scale }} \
             --concurrency=4 \
             --gl=swangle \
+            --timeout=240000 \
             --log=info \
             $ARGS 2>&1 | tee render.log
           END=$(date +%s)
@@ -93,6 +94,18 @@ jobs:
         run: |
           echo "--- GL / driver / error lines from the render log ---"
           grep -inE "gl=|webgl|swangle|angle|swiftshader|gpu|vulkan|glsl|error|fail" render.log | head -60 || echo "(no matching lines)"
+
+      - name: Render log tail
+        if: always()
+        run: |
+          echo "--- last 120 lines of render.log ---"
+          tail -120 render.log 2>/dev/null || echo "(no render.log)"
+          {
+            echo "### render log tail"
+            echo '```'
+            tail -40 render.log 2>/dev/null || echo "(no render.log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Still frame for inspection
         if: success()
