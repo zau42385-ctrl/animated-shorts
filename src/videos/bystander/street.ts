@@ -44,7 +44,7 @@ export const buildStreet = (root: THREE.Object3D) => {
   const tyre = lam("tyre", () => ({ color: "#0d0f12" }));
   const chrome = lam("chrome", () => ({ color: "#8d949c" }));
   let ci = 0;
-  for (let x = x0 + 9; x < x1 - 8; x += 13.5) {
+  for (let x = x0 + 17; x < x1 - 8; x += 13.5) {
     for (const s2 of [-1, 1]) {
       if ((ci + (s2 > 0 ? 1 : 0)) % 3 === 2) continue;      // leave gaps so the kerb is not a solid wall
       const cz = zc + s2 * (half + 0.75), L = 4.3, W = 1.8, yb = y + 0.34;
@@ -78,10 +78,11 @@ export const buildStreet = (root: THREE.Object3D) => {
   const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, 0.62), fog: true });
   for (const side of [-1, 1]) {
     const zc2 = zc + side * (half + walk + 0.06);
-    for (let x = x0 + 5; x < x1 - 6; x += 11) {
+    for (let x = x0 + 18; x < x1 - 6; x += 11) {
       const w2 = 3.2 + ((x | 0) % 3) * 0.6;
-      const q = new THREE.PlaneGeometry(w2, 1.9); q.translate(x, D0 + 1.55, zc2);
-      if (side > 0) q.rotateY(Math.PI);
+      const q = new THREE.PlaneGeometry(w2, 1.9);
+      if (side > 0) q.rotateY(Math.PI);          // face the street, THEN place it
+      q.translate(x, D0 + 1.55, zc2);
       b.add(q, glow);
     }
   }
