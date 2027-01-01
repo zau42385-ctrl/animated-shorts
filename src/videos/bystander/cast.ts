@@ -506,20 +506,20 @@ export const streetCast = (cam: CamInfo, t: number, out: Stage, k: { fallen: boo
       // still walking, on his feet, a normal passer-by
       const mx = 41.4 + (FX - 41.4) * walkU;   // two steps in, then he goes down
       out.places.push({ ...person(cam, { i: 401, o: MODERN[1], okey: "walker" }, mx, D0, FZ,
-        { side: false, mirror: false }, { mode: "stroll", phase: q((t * 1.5) % 1, 24), expr: "neutral", blink: lidAt(t, 401) }, {}), yaw: -1.35 });
+        { side: false, mirror: false }, { mode: "stroll", phase: q((t * 1.5) % 1, 24), expr: "neutral", blink: lidAt(t, 401) }, {}) });
       blob(out, mx, D0, FZ);
     } else if (t < DOWN_T) {
       // the stumble: he pitches forward, one hand out, and the ground comes up
       out.places.push({ ...person(cam, { i: 402, o: MODERN[1], okey: "stumble" }, FX, D0, FZ,
         { side: false, mirror: false }, { mode: "fall", expr: "shock", blink: 0, tilt: q(0.55 * dropU, 20) }, {}),
-        roll: -Math.PI * 0.5 * dropU, yaw: -1.35 });
+        roll: -Math.PI * 0.5 * dropU });
       blob(out, FX, D0, FZ, 1, 1 - dropU * 0.5);
     } else {
       // down: on the asphalt, face up, breathing
       const br = 1 + 0.012 * Math.sin(t * 1.9);
       out.places.push({ ...person(cam, { i: 403, o: MODERN[1], okey: "fallen" }, FX, D0 + 0.42, FZ,
         { side: false, mirror: false }, { mode: "fall", expr: t > 30 ? "pained" : "dazed", blink: lidAt(t, 403) }, {}),
-        roll: -Math.PI / 2, yaw: -1.35, scale: br });
+        roll: -Math.PI / 2, scale: br });
       blob(out, FX, D0, FZ, 1.2);
     }
   }
@@ -586,7 +586,7 @@ export const streetCast = (cam: CamInfo, t: number, out: Stage, k: { fallen: boo
       : { mode: "sit", expr: kneel > 0.45 ? "shock" : "nervous", facing: 1, point: kneel, blink: lidAt(t, 402),
           headTilt: q(-0.06 * kneel, 20), tilt: q(Math.sin(t * 1.6) * 0.02, 20) };
     out.places.push({ ...person(cam, { i: 402, o: WOMAN, okey: "woman" }, wx, D0 - 0.12 * kneel, wz,
-      { side: false, mirror: false }, wo, {}), yaw: q(0.22 + 0.1 * kneel, 20) });
+      { side: false, mirror: false }, wo, {}) });
     blob(out, wx, D0, wz);
   }
 
@@ -595,6 +595,6 @@ export const streetCast = (cam: CamInfo, t: number, out: Stage, k: { fallen: boo
     point: call > 0.35 && call < 0.75 ? 0.55 : undefined,
     wave: call >= 0.75 ? q(0.95 + 0.05 * Math.sin(t * 5), 40) : undefined,
     blink: lidAt(t, 403), headTilt: q(0.05 + 0.03 * Math.sin(t * 1.2), 24), tilt: q(Math.sin(t * 0.8) * 0.03, 20) };
-  out.places.push({ ...person(cam, { i: 405, o: BLUE, okey: "caller" }, CX, D0, CZ, { side: false, mirror: false }, mo, {}), yaw: q(-0.3, 20) });
+  out.places.push({ ...person(cam, { i: 405, o: BLUE, okey: "caller" }, CX, D0, CZ, { side: false, mirror: false }, mo, {}) });
   blob(out, CX, D0, CZ);
 };
