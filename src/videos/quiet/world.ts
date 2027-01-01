@@ -352,6 +352,9 @@ export class World {
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = SHOTS[id - 1], tau = s.tau(t), b = bridgeState(id, t), L = LIGHTS[s.light];
+    // the spilled oranges belong to scene 4's bag, not to the empty street in scenes 1-3
+    const oranges = this.root.getObjectByName("oranges");
+    if (oranges) oranges.visible = (s.scene ?? 1) >= 4;
     // ---- camera ----
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);

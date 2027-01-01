@@ -249,15 +249,15 @@ const Q25 = (f: number) => dolly([73.0, D0 + 1.8, 58.0], [68.0, D0 + 1.2, 62.2],
 const Q26 = (f: number) => dolly([70.0, D0 + 2.2, 55.6], [74.0, D0 + 0.9, 57.6], pushK(f, 3375, 0.001), { fov: 40, roll: 0.0 }); // scene 6: bench wide
 const Q27 = (f: number) => dolly([73.2, D0 + 1.4, 56.2], [74.0, D0 + 1.0, 57.6], pushK(f, 3540, 0.0009), { fov: 26, roll: 0.02 }); // scene 6: he eats close
 const Q28 = (f: number) => dolly([78.0, D0 + 4.0, 58.4], [74.0, D0 + 0.9, 57.8], pushK(f, 3700, 0.001), { fov: 48, roll: -0.02 }); // scene 6: empty street high
-const Q29 = (f: number) => dolly([73.9, D0 + 1.6, 56.4], [74.0, D0 + 1.5, 57.6], pushK(f, 3860, 0.0008), { fov: 22, roll: 0.0 }); // scene 6: tired face very close
-const Q30 = (f: number) => dolly([78.0, D0 + 1.6, 60.4], [74.0, D0 + 1.1, 57.8], pushK(f, 4050, 0.0012), { fov: 38, roll: 0.0 }); // scene 7: she runs toward
-const Q31 = (f: number) => dolly([75.4, D0 + 1.4, 59.0], [74.0, D0 + 1.1, 57.8], pushK(f, 4200, 0.001), { fov: 32, roll: -0.02 }); // scene 7: she stops med
-const Q32 = (f: number) => dolly([73.9, D0 + 1.2, 56.6], [74.0, D0 + 1.05, 57.7], pushK(f, 4350, 0.0009), { fov: 24, roll: 0.015 }); // scene 7: coin in hand close
-const Q33 = (f: number) => dolly([76.0, D0 + 1.8, 60.0], [74.4, D0 + 1.1, 57.8], pushK(f, 4480, 0.0011), { fov: 40, roll: 0.0 }); // scene 7: she runs off wide
-const Q34 = (f: number) => dolly([74.0, D0 + 1.25, 56.8], [74.0, D0 + 1.15, 57.7], pushK(f, 4600, 0.0008), { fov: 20, roll: 0.0 }); // scene 7: his hand very close
+const Q29 = (f: number) => dolly([74.0, D0 + 1.45, 59.7], [74.0, D0 + 1.28, 57.6], pushK(f, 3860, 0.0007), { fov: 24, roll: 0.0 }); // scene 6: tired face very close
+const Q30 = (f: number) => dolly([79.6, D0 + 1.95, 61.7], [74.4, D0 + 1.0, 58.0], pushK(f, 4050, 0.0010), { fov: 36, roll: 0.0 }); // scene 7: she runs toward
+const Q31 = (f: number) => dolly([78.6, D0 + 1.35, 59.9], [74.9, D0 + 1.0, 58.1], pushK(f, 4200, 0.0008), { fov: 34, roll: -0.01 }); // scene 7: she stops med
+const Q32 = (f: number) => dolly([76.9, D0 + 1.1, 60.2], [75.2, D0 + 0.95, 58.7], pushK(f, 4350, 0.0007), { fov: 30, roll: 0.01 }); // scene 7: coin in hand close
+const Q33 = (f: number) => dolly([77.8, D0 + 1.75, 60.6], [74.4, D0 + 1.0, 57.9], pushK(f, 4480, 0.0010), { fov: 40, roll: 0.0 }); // scene 7: she runs off wide
+const Q34 = (f: number) => dolly([75.9, D0 + 1.3, 59.4], [74.2, D0 + 1.1, 57.6], pushK(f, 4600, 0.0007), { fov: 26, roll: 0.0 }); // scene 7: his hand very close
 const Q35 = (f: number) => dolly([78.0, D0 + 1.9, 57.4], [74.0, D0 + 1.1, 57.8], pushK(f, 4725, 0.0011), { fov: 40, roll: 0.0 }); // scene 8: he stands wide
 const Q36 = (f: number) => dolly([82.4, D0 + 1.3, 60.0], [84.2, D0 + 0.5, 57.2], pushK(f, 4880, 0.001), { fov: 34, roll: -0.02 }); // scene 8: sleeping man med
-const Q37 = (f: number) => dolly([83.6, D0 + 0.7, 58.6], [84.2, D0 + 0.35, 57.4], pushK(f, 5030, 0.0009), { fov: 24, roll: 0.015 }); // scene 8: cup close
+const Q37 = (f: number) => dolly([83.4, D0 + 0.9, 59.0], [84.85, D0 + 0.3, 57.05], pushK(f, 5030, 0.0008), { fov: 26, roll: 0.012 }); // scene 8: cup close
 const Q38 = (f: number) => dolly([88.0, D0 + 1.8, 58.0], [86.0, D0 + 1.0, 61.4], pushK(f, 5170, 0.0012), { fov: 42, roll: 0.0 }); // scene 8: walks into crowd wide
 const Q39 = (f: number) => dolly([90.0, D0 + 5.0, 56.0], [84.0, D0 + 0.9, 60.4], pushK(f, 5300, 0.0014), { fov: 52, roll: -0.02 }); // scene 8: pull out high
 const CAMS: Record<number, Key[]> = {

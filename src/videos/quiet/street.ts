@@ -125,11 +125,16 @@ export const buildStreet = (root: THREE.Object3D) => {
     const g5 = new THREE.CylinderGeometry(0.075, 0.06, 0.16, 10); g5.translate(84.9, D0 + 0.08, 57.0);
     b.add(g5, cupM);
   }
+  // the spilled oranges exist only from scene 4 on (the bag splits there); earlier they read as stray dots on
+  // the empty asphalt, so they live in their own group and world.update() hides them for shots 1-3
   const orangeM = lam("orange", () => ({ color: "#d97a2b" }));
+  const ob = new Batch();
   for (const [ox, oz] of [[41.2, 61.0], [41.9, 61.7], [42.6, 60.9], [43.1, 61.5], [42.2, 62.1], [40.7, 61.6]]) {
     const g6 = new THREE.SphereGeometry(0.085, 10, 8); g6.translate(ox, D0 + 0.085, oz);
-    b.add(g6, orangeM);
+    ob.add(g6, orangeM);
   }
+  const orangeGroup = new THREE.Group(); orangeGroup.name = "oranges";
+  ob.build(orangeGroup); root.add(orangeGroup);
 
   b.build(root);
 
