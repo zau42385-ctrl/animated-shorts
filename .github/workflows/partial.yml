@@ -1,0 +1,113 @@
+name: partial
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composition id"
+        default: "QuietShort"
+        required: true
+      ranges:
+        description: "Windows to re-render and splice, e.g. 671-770,1346-1519"
+        required: true
+      base_film_url:
+        description: "Public URL of the film the windows are cut from"
+        required: true
+      total_frames:
+        description: "Frames of the whole film"
+        default: "5400"
+        required: true
+      scale:
+        default: "1"
+        required: true
+      crf:
+        default: "16"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ranges: ${{ steps.split.outputs.ranges }}
+    steps:
+      - id: split
+        run: |
+          python3 - "${{ github.event.inputs.ranges }}" <<'PY' >> "$GITHUB_OUTPUT"
+          import sys, json
+          out = []
+          for i, part in enumerate(sys.argv[1].split(",")):
+              a, b = (int(x) for x in part.strip().split("-"))
+              out.append({"i": i, "a": a, "b": b, "n": b - a + 1})
+          print("ranges=" + json.dumps(out))
+          print(json.dumps(out))
+          PY
+
+  seg:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        r: ${{ fromJSON(needs.plan.outputs.ranges) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Render ${{ matrix.r.a }}-${{ matrix.r.b }}
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          npx remotion render src/index.ts "${{ github.event.inputs.composition }}" \
+            out/seg-${{ matrix.r.i }}.mp4 \
+            --codec=h264 --crf=${{ github.event.inputs.crf }} \
+            --scale=${{ github.event.inputs.scale }} --concurrency=4 \
+            --gl=swangle --timeout=240000 --log=info \
+            --frames=${{ matrix.r.a }}-${{ matrix.r.b }} 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seg-${{ matrix.r.i }}
+          path: out/seg-${{ matrix.r.i }}.mp4
+          retention-days: 7
+
+  splice:
+    needs: [plan, seg]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: seg-*
+          merge-multiple: true
+          path: segs
+      - name: Fetch the base film
+        run: curl -sL --fail -o base.mp4 "${{ github.event.inputs.base_film_url }}"
+      - name: Splice
+        run: |
+          set -e
+          ls -la segs
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 base.mp4
+          python3 splice.py "${{ github.event.inputs.ranges }}" "${{ github.event.inputs.total_frames }}"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,nb_frames -of default=nw=1 film.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="partial-${{ github.run_id }}"
+          gh release create "$TAG" film.mp4 --title "Partial re-render (${{ github.event.inputs.composition }})" --notes "windows: ${{ github.event.inputs.ranges }}"
