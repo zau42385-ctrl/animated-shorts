@@ -107,18 +107,14 @@ export const SHOTS: ShotDef[] = [
   { id: 39, a: 5300, b: 5400, scene: 8, light: "night", crowd: "quiet", tau: (t) => t },
 ];
 /** crossfades (frames) at place/time changes; a white 4-frame flash after the hook */
-export const XFADE: Record<number, number> = { 6: 8, 11: 8, 16: 8, 21: 8, 26: 8, 30: 8, 35: 8 };
+// no crossfades: every place/time change is a hard cut. The stacked second canvas never matched the
+// frame (its own ThreeCanvas mounted at a different size), so the fade showed a giant misplaced face.
+export const XFADE: Record<number, number> = {};
 export const FLASH_AT = -1000;
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 /** layers to draw at frame f: base shot, plus the next shot fading in during a crossfade */
-export const layersAt = (f: number): { id: number; alpha: number }[] => {
-  for (const s of SHOTS) {
-    const x = XFADE[s.id];
-    if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];
-  }
-  return [{ id: shotAt(f).id, alpha: 1 }];
-};
+export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: shotAt(f).id, alpha: 1 }];
 
 export const bridgeState = (id: number, t: number): BridgeState => {
   const s = SHOTS[id - 1];
