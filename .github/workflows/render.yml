@@ -123,6 +123,7 @@ jobs:
           ls -la out || true
 
       - name: Mux the soundtrack (only when a mix is committed)
+        if: ${{ inputs.stills == '' }}
         run: |
           if [ -f public/bystander-mix.wav ]; then
             ffmpeg -y -i out/video.mp4 -i public/bystander-mix.wav \
