@@ -1,0 +1,199 @@
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composition id (BridgeShort or OurShort)"
+        default: "BridgeShort"
+        required: true
+      total_frames:
+        description: "Frames of the composition to render (2025 = whole BridgeShort)"
+        default: "2025"
+        required: true
+      chunks:
+        description: "How many parallel jobs to split the render into"
+        default: "6"
+        required: true
+      scale:
+        description: "1 = 1080x1920, 1.3333 = 1440x2560"
+        default: "1"
+        required: true
+      crf:
+        description: "h264 quality (lower = better)"
+        default: "16"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ranges: ${{ steps.split.outputs.ranges }}
+    steps:
+      - name: Split the frame range
+        id: split
+        run: |
+          python3 - "${{ github.event.inputs.total_frames }}" "${{ github.event.inputs.chunks }}" <<'PY' >> "$GITHUB_OUTPUT"
+          import sys, json
+          total = int(sys.argv[1]); n = int(sys.argv[2])
+          out = []
+          for i in range(n):
+              a = total * i // n
+              b = total * (i + 1) // n - 1
+              out.append({"i": i, "start": a, "end": b, "frames": b - a + 1})
+          print("ranges=" + json.dumps(out))
+          print("plan=" + json.dumps(out))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  chunk:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.ranges) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine info
+        run: |
+          echo "cores: $(nproc)"; free -h | head -2
+          lscpu | grep -E "Model name|^CPU\(s\)|MHz" | head -3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome Headless Shell for Remotion
+        run: npx remotion browser ensure
+
+      - name: Verify the Kenney models
+        run: |
+          set -e
+          n=$(ls public/bridge/kenney/*.glb | wc -l)
+          echo "GLB models in repo: $n"
+          test "$n" -ge 26
+
+      - name: Render chunk ${{ matrix.chunk.i }} (frames ${{ matrix.chunk.start }}-${{ matrix.chunk.end }})
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          START=$(date +%s)
+          npx remotion render src/index.ts "${{ github.event.inputs.composition }}" \
+            out/part-${{ matrix.chunk.i }}.mp4 \
+            --codec=h264 \
+            --crf=${{ github.event.inputs.crf }} \
+            --scale=${{ github.event.inputs.scale }} \
+            --concurrency=4 \
+            --gl=swangle \
+            --timeout=240000 \
+            --log=info \
+            --frames=${{ matrix.chunk.start }}-${{ matrix.chunk.end }} 2>&1 | tee render.log
+          END=$(date +%s)
+          echo "chunk ${{ matrix.chunk.i }} rendered ${{ matrix.chunk.frames }} frames in $((END-START)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: GL / driver lines
+        if: always()
+        run: |
+          grep -inE "gl=|webgl|swangle|swiftshader|gpu|error" render.log | head -40 || echo "(none)"
+
+      - name: Render log tail
+        if: always()
+        run: |
+          tail -40 render.log 2>/dev/null || echo "(no render.log)"
+
+      - name: Upload part
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.chunk.i }}
+          path: out/part-${{ matrix.chunk.i }}.mp4
+          retention-days: 7
+
+  merge:
+    needs: chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome Headless Shell for Remotion
+        run: npx remotion browser ensure
+
+      - name: Download the parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: parts
+
+      - name: Join the parts
+        run: |
+          set -e
+          ls -la parts
+          cd parts
+          ls part-*.mp4 | sort -t- -k2 -n > list.txt
+          cat list.txt
+          : > concat.txt
+          while read -r f; do echo "file '$f'" >> concat.txt; done < list.txt
+          ffmpeg -hide_banner -y -f concat -safe 0 -i concat.txt -c copy -movflags +faststart ../out.mp4
+          cd ..
+          ffprobe -v error -show_entries format=duration,size,bit_rate -of default=nw=1 out.mp4 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "expected duration: $(python3 -c "print(${{ github.event.inputs.total_frames }}/30)") s" | tee -a "$GITHUB_STEP_SUMMARY"
+          du -h out.mp4
+
+      - name: Still frame for inspection
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          npx remotion still src/index.ts "${{ github.event.inputs.composition }}" out/frame.png \
+            --frame=60 --scale=0.5 --gl=swangle --timeout=240000 2>&1 | tail -10 || true
+          ls -la out* || true
+
+      - name: Upload the mp4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_id }}
+          path: out.mp4
+          retention-days: 7
+
+      - name: Upload the still
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-${{ github.run_id }}
+          path: out/frame.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Publish mp4 + still as a release asset
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="render-${{ github.run_id }}"
+          gh release create "$TAG" out.mp4 out/frame.png \
+            --title "Render ${{ github.run_id }} (${{ github.event.inputs.composition }})" \
+            --notes "frames=${{ github.event.inputs.total_frames }} chunks=${{ github.event.inputs.chunks }} scale=${{ github.event.inputs.scale }} crf=${{ github.event.inputs.crf }}" \
+            || gh release upload "$TAG" out.mp4 out/frame.png --clobber
