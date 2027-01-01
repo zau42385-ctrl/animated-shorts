@@ -196,7 +196,7 @@ const S15c = (f: number): Shot => {
 };
 
 // ---- Bystander Effect: one night street. Every cut lands on a line of the voice-over (see words.json) ----
-const C1 = (f: number) => dolly([23, D0 + 3.4, 59.4], [46.0, D0 + 1.2, 62.2], pushK(f, 0, 0.0013), { fov: 46 });
+const C1 = (f: number) => dolly([22, D0 + 3.2, 59.6], [44.0, D0 + 0.75, 62.0], pushK(f, 0, 0.0013), { fov: 46 });
 const C2 = (f: number) => dolly([36.0, D0 + 8.4, 58.6], [45.0, D0 + 0.7, 62.0], pushK(f, 110, 0.0012), { fov: 52 });
 const C3 = (f: number) => dolly([43, D0 + 1.55, 58.2], [48, D0 + 1.7, 62.4], pushK(f, 240, 0.0014), { fov: 36, roll: -0.03 });
 const C4 = (f: number) => dolly([46.5, D0 + 1.6, 59.0], [47.2, D0 + 1.72, 62.0], pushK(f, 420, 0.0012), { fov: 30 });

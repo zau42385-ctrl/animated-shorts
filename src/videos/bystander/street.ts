@@ -103,7 +103,9 @@ export const buildStreet = (root: THREE.Object3D) => {
       const w = [6.5, 8, 9.5, 11, 7.5][(i * 3 + (side > 0 ? 1 : 0)) % 5];
       const h = [7.2, 8.6, 10.4, 12.2, 9.1, 6.8][(i * 5 + (side > 0 ? 2 : 0)) % 6];
       const zc2 = zc + side * (half + walk + 4.2);
-      house(rows, x + w / 2, zc2, side > 0 ? 0 : Math.PI, w, 8, h, (i * 3 + (side > 0 ? 4 : 0)) % 8);
+      // styles 2 and 7 carry the pale grey-blue roof, which reads as a white slab against the night sky: skip them
+      const si = [0, 1, 3, 4, 5, 6][(i * 5 + (side > 0 ? 2 : 0)) % 6];
+      house(rows, x + w / 2, zc2, side > 0 ? 0 : Math.PI, w, 8, h, si);
       x += w + [0.25, 0.4, 0.15][i % 3];
       i++;
     }
