@@ -450,6 +450,7 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   }
   if (s.crowd === "tourists") tourists(cam, t, out);
   if (id === 12) park(cam, t, out);
+  if (s.crowd === "street") streetCast(cam, t, out, { fallen: true, point: smooth((t - 42.4) / 0.9), call: smooth((t - 47.2) / 0.8) });
   return out;
 };
 

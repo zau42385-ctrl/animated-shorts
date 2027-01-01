@@ -3,7 +3,7 @@
 // reference study: continuous slow push-ins; symmetric ease-in-out moves ~23 f (10 in / 10 out), peak ~15 px/f at 720p;
 // big reframes are cuts; impacts are 7-frame kicks that flip sign every frame; no hand-held float.
 export const FPS = 30;
-export const TOTAL = 2025;
+export const TOTAL = 2010;
 export const D0 = 6.0; // bank top + deck height (m)
 export const HALF = 27; // towers at z = +-27, span 54 m
 export const FILES = [-1.65, -0.55, 0.55, 1.65];
@@ -41,28 +41,26 @@ export const deckY = (z: number, b: BridgeState) => D0 + b.bounce * shapeZ(z) - 
 
 // ---------------- shots ----------------
 export type Light = "day" | "golden" | "night";
-export type Crowd = "march" | "fall" | "water" | "bank" | "tourists" | "none";
+export type Crowd = "march" | "fall" | "water" | "bank" | "tourists" | "none" | "street";
 export type ShotDef = { id: number; a: number; b: number; light: Light; crowd: Crowd; tau: (t: number) => number; towns?: boolean };
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: 130, light: "night", crowd: "march", tau: (t) => 29.5 + t },
-  { id: 2, a: 130, b: 283, light: "night", crowd: "march", tau: (t) => t, towns: true },
-  { id: 3, a: 283, b: 444, light: "night", crowd: "march", tau: (t) => t },
-  { id: 4, a: 444, b: 534, light: "night", crowd: "march", tau: (t) => t },
-  { id: 5, a: 534, b: 643, light: "night", crowd: "march", tau: (t) => t },
-  { id: 6, a: 643, b: 823, light: "night", crowd: "march", tau: (t) => t },
-  { id: 7, a: 823, b: 987, light: "night", crowd: "march", tau: (t) => t },
-  { id: 8, a: 987, b: 1134, light: "night", crowd: "fall", tau: (t) => t },
-  { id: 9, a: 1134, b: 1212, light: "night", crowd: "water", tau: (t) => t },
-  { id: 10, a: 1212, b: 1303, light: "night", crowd: "water", tau: (t) => t },
-  { id: 11, a: 1303, b: 1411, light: "golden", crowd: "none", tau: (t) => t },
-  { id: 12, a: 1411, b: 1620, light: "golden", crowd: "none", tau: (t) => t },
-  { id: 13, a: 1620, b: 1735, light: "golden", crowd: "march", tau: (t) => t - 31 },
-  { id: 14, a: 1735, b: 1863, light: "night", crowd: "bank", tau: (t) => t },
-  { id: 15, a: 1863, b: TOTAL, light: "night", crowd: "tourists", tau: (t) => t, towns: true },
+  { id: 1, a: 0, b: 110, light: "night", crowd: "street", tau: (t) => t },
+  { id: 2, a: 110, b: 240, light: "night", crowd: "street", tau: (t) => t },
+  { id: 3, a: 240, b: 420, light: "night", crowd: "street", tau: (t) => t },
+  { id: 4, a: 420, b: 600, light: "night", crowd: "street", tau: (t) => t },
+  { id: 5, a: 600, b: 810, light: "night", crowd: "street", tau: (t) => t },
+  { id: 6, a: 810, b: 1010, light: "night", crowd: "street", tau: (t) => t },
+  { id: 7, a: 1010, b: 1130, light: "night", crowd: "street", tau: (t) => t },
+  { id: 8, a: 1130, b: 1280, light: "night", crowd: "street", tau: (t) => t },
+  { id: 9, a: 1280, b: 1400, light: "night", crowd: "street", tau: (t) => t },
+  { id: 10, a: 1400, b: 1560, light: "night", crowd: "street", tau: (t) => t },
+  { id: 11, a: 1560, b: 1730, light: "night", crowd: "street", tau: (t) => t },
+  { id: 12, a: 1730, b: 1800, light: "night", crowd: "street", tau: (t) => t },
+  { id: 13, a: 1800, b: TOTAL, light: "night", crowd: "street", tau: (t) => t },
 ];
 /** crossfades (frames) at place/time changes; a white 4-frame flash after the hook */
-export const XFADE: Record<number, number> = { 9: 6, 11: 8, 12: 8, 13: 8, 14: 8, 15: 8 };
-export const FLASH_AT = 130;
+export const XFADE: Record<number, number> = { 9: 6, 11: 6, 13: 6 };
+export const FLASH_AT = -1000;
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 /** layers to draw at frame f: base shot, plus the next shot fading in during a crossfade */
@@ -195,71 +193,36 @@ const S15c = (f: number): Shot => {
     look: [0, 1, 2].map((i) => a.look[i] + (L[i] - a.look[i]) * s) as V3, fov: (a.fov ?? 40) + (44 - (a.fov ?? 40)) * s, roll: 0 };
 };
 
+// ---- Bystander Effect: one night street, cameras along the road (all framings face the fallen man at x 44, z 61.4) ----
+const C1 = (f: number) => dolly([26, D0 + 2.6, 57.6], [46, D0 + 1.2, 62.6], pushK(f, 0, 0.0016), { fov: 44 });
+const C2 = (f: number) => dolly([40, D0 + 3.4, 59.4], [44.6, D0 + 0.5, 61.4], pushK(f, 110, 0.0018), { fov: 40 });
+const C3 = (f: number) => dolly([43, D0 + 1.55, 58.2], [48, D0 + 1.7, 62.4], pushK(f, 240, 0.0014), { fov: 36, roll: -0.03 });
+const C4 = (f: number) => dolly([46.5, D0 + 1.6, 59.0], [47.2, D0 + 1.72, 62.0], pushK(f, 420, 0.0012), { fov: 30 });
+const C5 = (f: number) => dolly([38, D0 + 2.2, 65.6], [50, D0 + 1.5, 62.0], pushK(f, 600, 0.0014), { fov: 42, roll: 0.03 });
+const C6 = (f: number) => dolly([44, D0 + 1.9, 66.2], [47, D0 + 1.6, 60.4], pushK(f, 810, 0.0013), { fov: 40 });
+const C7 = (f: number) => dolly([52, D0 + 2.8, 58.0], [44.6, D0 + 0.4, 61.4], pushK(f, 1010, 0.0018), { fov: 38 });
+const C8 = (f: number) => dolly([43.2, D0 + 0.9, 59.6], [44.6, D0 + 0.45, 61.2], pushK(f, 1130, 0.0012), { fov: 32 });
+const C9 = (f: number) => dolly([45.6, D0 + 1.5, 58.6], [46.8, D0 + 1.2, 63.0], pushK(f, 1280, 0.0012), { fov: 34 });
+const C10 = (f: number) => dolly([44.2, D0 + 1.45, 58.4], [48.8, D0 + 1.5, 64.2], pushK(f, 1400, 0.0014), { fov: 32 });
+const C11 = (f: number) => dolly([47.5, D0 + 1.6, 59.2], [50.6, D0 + 1.6, 64.6], pushK(f, 1560, 0.0013), { fov: 34 });
+const C12 = (f: number) => dolly([42, D0 + 2.4, 66.0], [47, D0 + 1.4, 61.6], pushK(f, 1560, 0.0012), { fov: 40 });
+const C13 = (f: number) => dolly([45.0, D0 + 1.3, 59.4], [46.6, D0 + 1.15, 63.2], pushK(f, 1730, 0.001), { fov: 30 });
+const C14 = (f: number) => dolly([36, D0 + 2.2, 58.4], [48, D0 + 1.0, 62.4], pushK(f, 1800, 0.0012), { fov: 44 });
 const CAMS: Record<number, Key[]> = {
-  1: [
-    { f: 0, s: S1a },
-    { f: 30, dur: 37, s: S1b }, // centred on 48 ("knock down"), 129 px + 64 % zoom
-    { f: 72, dur: 32, s: S1c }, // centred on 88 ("just"), roll -0.04 -> +0.04 (4.6 deg)
-  ],
-  2: [
-    { f: 126, s: S2a },
-    { f: 181, dur: 18, s: S2b },
-    { f: 237, dur: 18, s: S2c },
-  ],
-  3: [
-    { f: 283, s: S3a }, // cut (the copy of shot 2's framing is gone)
-    { f: 333, dur: 40, s: S3b }, // centred on 353 ("every boot")
-  ],
-  4: [
-    { f: 444, s: S4a }, // cut on "Halfway"
-    { f: 497, cut: true, s: S4b }, // cut on "bouncing"
-    { f: 497, dur: 20, s: rolled(S4b, 0.035) }, // roll 4 deg through level
-  ],
-  5: [
-    { f: 534, s: S5a }, // cut on "A normal person"
-    { f: 576, dur: 18, s: S5b }, // centred on 585, roll 0 -> 0.04
-    { f: 600, dur: 20, s: rolled(S5b, -0.035) }, // "think it's hilarious": roll back 4.3 deg
-  ],
-  6: [
-    { f: 643, s: S6a }, // cut to the whistler
-    { f: 717, cut: true, s: S6b }, // cut up over the column on "whole column"
-    { f: 754, dur: 29, s: S6c }, // centred on 768
-  ],
-  7: [
-    { f: 823, s: S7a }, // cut on "The bounce gets bigger"
-    { f: 871, cut: true, s: S7b }, // cut on "chains"
-    { f: 925, cut: true, s: S7c }, // cut on "nobody"
-  ],
-  8: [
-    { f: 987, s: S8a }, // cut to the bolt
-    { f: 1039, cut: true, s: S8b }, // cut on the snap (+ kick); the end whips up through the frame, the lens tilts after it
-    { f: 1062, cut: true, s: S8c }, // cut to the aerial
-    { f: 1099, cut: true, s: S8d }, // "drops": down to the water (+ kick at the slam)
-  ],
-  9: [
-    { f: 1128, s: S9a },
-    { f: 1208, dur: 18, s: S10a }, // centred on 1217 ("Unluckily"), runs across the invisible 9 -> 10 change
-  ],
-  11: [{ f: 1295, s: S11a }],
-  12: [
-    { f: 1405, s: S12a },
-    { f: 1546, dur: 28, s: S12b }, // centred on 1560 ("higher and higher" pull-back)
-  ],
-  13: [
-    { f: 1614, s: S13a },
-    { f: 1685, cut: true, s: S13b }, // cut on "pushing"
-  ],
-  14: [
-    { f: 1729, s: S14a },
-    { f: 1770, cut: true, s: S14b }, // cut to the officer
-  ],
-  15: [
-    { f: 1857, s: S15a },
-    { f: 1890, dur: 30, s: S15b }, // centred on 1905 ("best drilled")
-    { f: 1932, cut: true, s: S15c }, // crane pull-out on its own curved path, starts where S15b is (fastest ~1978, whoosh at 1962 mid-acceleration)
-  ],
+  1: [{ f: 0, s: C1 }],
+  2: [{ f: 110, s: C2 }],
+  3: [{ f: 240, s: C3 }, { f: 330, dur: 30, s: rolled(C3, 0.035) }],
+  4: [{ f: 420, s: C4 }],
+  5: [{ f: 600, s: C5 }],
+  6: [{ f: 810, s: C6 }],
+  7: [{ f: 1010, s: C7 }],
+  8: [{ f: 1130, s: C8 }],
+  9: [{ f: 1280, s: C9 }],
+  10: [{ f: 1400, s: C10 }],
+  11: [{ f: 1560, s: C11 }],
+  12: [{ f: 1730, s: C12 }],
+  13: [{ f: 1800, s: C13 }, { f: 1880, dur: 40, s: C14 }],
 };
-CAMS[10] = CAMS[9];
 
 // impact kicks (reference v14): the image offset flips sign every frame (~3 px at 720p per unit), decays to 0 in
 // 7 f, roll +-0.23 deg per unit; they start on the first frame at/after the event. No hand-held float.
@@ -297,27 +260,19 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 const eyes = (id: number) => (f: number): V3 => [0, D0 + 1.6, Fz(id, f)];
 const boots = (id: number) => (f: number): V3 => [0, D0 + 0.3, Fz(id, f)];
 export const DOF: Dof[] = [
-  { f: 0, cInf: 15, focus: eyes(1) }, // hook wide: front row sharp, town as soft as the f650 close-up (~13 px)
-  { f: 30, dur: 37, cInf: 15, focus: eyes(1) }, // eye-level MS of the front row
-  { f: 72, dur: 32, cInf: 15, focus: boots(1) }, // boot level
-  { f: 130, cInf: 0 }, // town aerial (establishing, under the flash)
-  { f: 333, dur: 40, cInf: 14, focus: boots(3) }, // boots CU (ramps with the glide down)
-  { f: 444, cInf: 0 }, // side views
-  { f: 534, cInf: 10, focus: eyes(5) }, // MS faces "a normal person would slow down"
-  { f: 576, dur: 18, cInf: 12, focus: eyes(5) }, // closer MS "these guys think it's hilarious"
-  { f: 643, cInf: 14 }, // whistler CU, focus = look (his face)
-  { f: 717, cInf: 0 }, // high wide, low 3/4, wide ahead, chain close-up
-  { f: 925, cInf: 12, focus: eyes(7) }, // MS "nobody wants to be the one who breaks step"
-  { f: 987, cInf: 14 }, // anchor insert, focus = look (the bolt)
-  { f: 1039, cInf: 10 }, // snap insert
-  { f: 1062, cInf: 0 }, // aerial + water-level drop: kept readable
-  { f: 1134, cInf: 16, focus: () => [0.6, 0.6, -21.6] }, // river sitters (shots 9-10): first-row faces sharp, quay ~13 px
-  { f: 1303, cInf: 5 }, // golden sway: mild, focus = look (mid-span)
-  { f: 1411, cInf: 7 }, // park: focus = look (the swing plane: kid + parent), bush in front; mild so the facade ink holds
-  { f: 1620, cInf: 0 }, // golden march (riding with the column)
-  { f: 1735, cInf: 8 }, // bank, dazed soldiers behind a foreground cart, focus = look
-  { f: 1770, cInf: 12, focus: () => [3.35, D0 + 1.6, -31.55] }, // officer MS at the sign (his eyes), bush in front
-  { f: 1863, cInf: 0 }, // tourists (busy crowd beat, kept sharp), crane out
+  { f: 0, cInf: 7 },
+  { f: 110, cInf: 9 },
+  { f: 240, cInf: 11 },
+  { f: 420, cInf: 14 },
+  { f: 600, cInf: 10 },
+  { f: 810, cInf: 9 },
+  { f: 1010, cInf: 8 },
+  { f: 1130, cInf: 14 },
+  { f: 1280, cInf: 12 },
+  { f: 1400, cInf: 13 },
+  { f: 1560, cInf: 12 },
+  { f: 1730, cInf: 15 },
+  { f: 1800, cInf: 8 },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
@@ -336,13 +291,4 @@ export const focusAt = (id: number, f: number): V3 => {
 // They sit at 0.3-0.5 x the focus distance and cover 10-25 % of one frame edge, never a face; they are meant to be
 // in front of the lens, so build them outside prop()'s sight-line test.
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number };
-export const FOREGROUND: Fg[] = [
-  // ranges stay inside one shot (world.ts shows an entry only inside its own shot, so crossfade layers never see it).
-  // sizes fitted to the silhouette (Kenney bushes are sparse: ellipsoid at 0.55 x bbox width matched the renders).
-  // river sitters (shots 9-10): no prop since round 4 (the lens sits 2-3 m from the first row; CHAR floats hats/planks there)
-  // bank, dazed soldiers (S14a, focus ~7.4 m): a cart in the bottom-left corner at ~2.6 m
-  { a: 1735, b: 1770, kit: "cart", pos: [-3.8, D0, -38.0], s: 0.85, yaw: 0.6 },
-  // officer at the sign (S14b, focus 5.7 m): a bush in the bottom-right corner under the sign post, clear of the officer
-  // park swing (S12a/b, focus 7-9.5 m): a bush in the bottom-right corner, below the kid's arc
-  { a: 1411, b: 1620, kit: "plant_bushDetailed", pos: [69.65, D0, -79.4], s: 1.2, yaw: 0.4 }, // w 15-27 %, h 18-31 %, 0.36-0.52 x focus
-];
+export const FOREGROUND: Fg[] = [];
