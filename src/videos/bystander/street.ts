@@ -24,9 +24,6 @@ export const buildStreet = (root: THREE.Object3D) => {
     b.add(box(x0, x1, y - 0.02, y + 0.13, zc + s * half, zc + s * (half + walk)), lam("pave", () => ({ color: "#4a4d55" })));
     b.add(box(x0, x1, y, y + 0.14, zc + s * half, zc + s * (half + 0.12)), lam("kerb", () => ({ color: "#6b6f78" })));
   }
-  // centre line, dashes every 4 m
-  for (let x = x0 + 1; x < x1 - 1; x += 4)
-    b.add(box(x, x + 2, y, y + 0.012, zc - 0.07, zc + 0.07), lam("paint", () => ({ color: "#c9c6b4" })));
 
   // street lights on the near pavement: pole + arm + emissive head
   const poleM = lam("pole", () => ({ color: "#2f333c" }));
@@ -60,19 +57,13 @@ export const buildStreet = (root: THREE.Object3D) => {
       ci++;
     }
   }
-  // bins, bollards, a hydrant
+  // litter bins
   const binM = lam("bin", () => ({ color: "#2b4a3a" }));
-  const hyd = lam("hydrant", () => ({ color: "#a4232a" }));
   for (let x = x0 + 12; x < x1; x += 21) {
     const cz = zc - half - 1.4;
     const g3 = new THREE.CylinderGeometry(0.36, 0.32, 1.05, 10); g3.translate(x, y + 0.52, cz);
     b.add(g3, binM);
     b.add(box(x - 0.2, x + 0.2, y + 1.05, y + 1.12, cz - 0.2, cz + 0.2), binM);
-  }
-  for (let x = x0 + 15; x < x1; x += 6) b.add(box(x - 0.08, x + 0.08, y, y + 0.85, zc - half - 0.35, zc - half - 0.19), chrome);
-  for (const hx of [x0 + 31, x0 + 58]) {
-    const g4 = new THREE.CylinderGeometry(0.14, 0.16, 0.75, 8); g4.translate(hx, y + 0.37, zc + half + 0.9);
-    b.add(g4, hyd);
   }
   // warm shop windows on the ground floor: a recessed frame, a 2x2 mullion grid and a lit interior behind it.
   // Built from boxes only, so nothing can ever read as a flat panel lying on the road.
@@ -117,21 +108,5 @@ export const buildStreet = (root: THREE.Object3D) => {
       i++;
     }
   }
-  // asphalt detail: manholes, patched rectangles, a crosswalk and drain grates at the kerbs
-  const dark = lam("patch", () => ({ color: "#1a1c22" }));
-  const ironM = lam("grate", () => ({ color: "#3a3f48" }));
-  const white = lam("zebra", () => ({ color: "#b9b6a6" }));
-  for (let i = 0; i < 7; i++) {
-    const cx = x0 + 8 + i * 11.5, cz = zc + ((i % 3) - 1) * 1.4;
-    const g = new THREE.CylinderGeometry(0.42, 0.42, 0.03, 14); g.translate(cx, y + 0.005, cz);
-    b.add(g, ironM);
-  }
-  for (let i = 0; i < 9; i++) {
-    const px = x0 + 5 + i * 9.3, pz = zc + ((i % 2) ? 1.9 : -1.9);
-    b.add(box(px, px + 2.6 + (i % 3), y - 0.005, y + 0.008, pz - 0.9, pz + 0.9), dark);
-  }
-  const cw = x0 + 34;
-  for (let i = -3; i <= 3; i++) b.add(box(cw, cw + 0.55, y - 0.004, y + 0.01, zc + i * 0.95 - 0.22, zc + i * 0.95 + 0.22), white);
-  for (let x = x0 + 10; x < x1; x += 17) for (const s2 of [-1, 1]) b.add(box(x, x + 1.1, y - 0.004, y + 0.012, zc + s2 * half - 0.28, zc + s2 * half - 0.1), ironM);
   rows.build(root);
 };

@@ -404,6 +404,9 @@ export class World {
     this.poseBridge(b, t, tau, id);
     this.sign.visible = id >= 14;
     for (const sm of this.smoke) {
+      // no chimney smoke at night: the cards read as blank white planes against a dark sky
+      sm.m.visible = s.light !== "night";
+      if (!sm.m.visible) continue;
       const u = (t * 0.11 + sm.k) % 1, sz = 3 + u * 9;
       sm.m.position.set(sm.top[0] - u * 18, sm.top[1] + u * 13 + u * u * 4, sm.top[2] + u * 3);
       sm.m.scale.set(sz, sz, 1); sm.m.quaternion.copy(cam.quaternion);
