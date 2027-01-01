@@ -217,7 +217,9 @@ export class World {
     const sandG = new THREE.CircleGeometry(3.4, 32); sandG.rotateX(-Math.PI / 2);
     b.add(sandG, M.sand, new THREE.Matrix4().makeTranslation(PARK[0], D0 + 0.012, PARK[2]));
     b.build(R);
-    buildTown(R, kit, sightLines());
+    // The old town rows are NOT built: this film is one modern street, and the town's houses (built on their own
+    // matrices, some of them half-culled) left roof-only fragments floating over the street in shot 1.
+    // buildTown(R, kit, sightLines());
     buildStreet(R);
 
     // water: its own mesh so the ripples can drift
