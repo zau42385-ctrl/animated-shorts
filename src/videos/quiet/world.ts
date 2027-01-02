@@ -438,6 +438,11 @@ export class World {
       const a = p.geo === "swing" ? this.swing : this.actor(ai++);
       const [w, h, k] = p.size ?? [300, 500, 0.5];
       a.r = this.pool.req(p.key, w, h, k, p.draw);
+      // a card whose body straddles the frame edge fades out over ~5 % of the frame width instead of being chopped
+      const nd = this.v.set(p.x, p.y + 1.0 * sc2, p.z).project(cam).x;
+      const edge = 1 - Math.abs(nd), fade = edge > 0.12 ? 1 : Math.max(0, edge / 0.12);
+      a.mat.opacity = fade;
+      a.mat.transparent = fade < 0.999;
       a.mesh.visible = true;
       a.mesh.position.set(p.x, p.y, p.z);
       a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);

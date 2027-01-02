@@ -204,7 +204,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
 /** ground shadow under a standing / sitting card (review rounds 2-4), multiply, blue-violet: a TIGHT contact pool right under
  *  the feet (~.5 on screen at the core) so nobody floats, plus by day (cards cast no real shadow) a lighter soft tail
  *  stretched AWAY from the sun, length ~1.6 m / tan(sun elevation), capped. Golden: world.ts casts real card shadows. */
-const CONTACT: Record<"day" | "golden" | "night", [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], night: [0.06, 0.08, 0.18] };
+const CONTACT: Record<"day" | "golden" | "night", [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], night: [0.02, 0.03, 0.1] };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
@@ -219,7 +219,7 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
   }
   const cc = hexOf(CONTACT[LNAME], k);
   out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (p) => fxContact(p, cc), x: x + ox * 0.03 * sc, y: y + 0.022, z: z + oz * 0.03 * sc,
-    w: 0.52 * sc, h: 0.4 * sc, flat: true, rot });
+    w: 0.66 * sc, h: 0.5 * sc, flat: true, rot });
 };
 
 // ---------------- crowd by shot ----------------
@@ -614,9 +614,9 @@ const FIGHT_B: Outfit = { jacket: "#3f5a72", pants: "#2f333b", boots: "#1d1f24",
 /** no character may stand closer than this to the lens: a 2.16 m billboard at ~1 m fills the frame and reads as a
  *  giant translucent face over the shot. The push is radial and continuous, so nobody pops in or out. */
 const LENS_CLEAR = 2.5;
-const P_ = (cam: CamInfo, out: Stage, i: number, o: Outfit, x: number, z: number, fo: FrontOpts, sc = 1) => {
+const P_ = (cam: CamInfo, out: Stage, i: number, o: Outfit, x: number, z: number, fo: FrontOpts, sc = 1, clear = LENS_CLEAR) => {
   const dx = x - cam.pos.x, dz = z - cam.pos.z, d = Math.hypot(dx, dz);
-  if (d > 1e-3 && d < LENS_CLEAR) { const k = LENS_CLEAR / d; x = cam.pos.x + dx * k; z = cam.pos.z + dz * k; }
+  if (d > 1e-3 && d < clear) { const k = clear / d; x = cam.pos.x + dx * k; z = cam.pos.z + dz * k; }
   out.places.push(person(cam, { i, o, okey: `q${i}` }, x, D0, z, { side: false, mirror: false }, fo, {}, sc));
   blob(out, x, D0, z, sc);
 };
@@ -651,12 +651,12 @@ export const quietCast = (cam: CamInfo, t: number, out: Stage, scene: number) =>
     }
     case 2: {
       // two men squared up, a ring filming, and he simply walks between them
-      P_(cam, out, 901, FIGHT_A, 55.0, STREET.zc - 0.5, { mode: "stand", expr: "stern", facing: 1, look: 0.8, blink: lidAt(t, 901), tilt: q(0.03 * Math.sin(t * 1.6), 20) });
-      P_(cam, out, 902, FIGHT_B, 57.0, STREET.zc + 0.5, { mode: "stand", expr: "stern", facing: -1, look: -0.8, blink: lidAt(t, 902), tilt: q(0.03 * Math.sin(t * 1.7 + 1), 20) });
+      P_(cam, out, 901, FIGHT_A, 55.0, STREET.zc - 0.5, { mode: "stand", expr: "stern", facing: 1, look: 0.8, blink: lidAt(t, 901), tilt: q(0.03 * Math.sin(t * 1.6), 20) }, 1, 4.2);
+      P_(cam, out, 902, FIGHT_B, 57.0, STREET.zc + 0.5, { mode: "stand", expr: "stern", facing: -1, look: -0.8, blink: lidAt(t, 902), tilt: q(0.03 * Math.sin(t * 1.7 + 1), 20) }, 1, 4.2);
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const x = 56 + Math.cos(a) * 3.1, z = STREET.zc + Math.sin(a) * 2.2;
-        P_(cam, out, 910 + i, MODERN[i % MODERN.length], x, z, { mode: "stand", expr: "shock", look: q(-Math.cos(a), 12), blink: lidAt(t, 910 + i), wave: q(0.9, 40) }, 1);
+        P_(cam, out, 910 + i, MODERN[i % MODERN.length], x, z, { mode: "stand", expr: "shock", look: q(-Math.cos(a), 12), blink: lidAt(t, 910 + i), wave: q(0.9, 40) }, 1, 6.5);
       }
       const walk = Math.min(1, u / 9);
       const [hx] = heroAt(2, t * FPS);
